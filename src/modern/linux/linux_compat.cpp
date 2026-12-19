@@ -9,7 +9,9 @@
 #include <dlfcn.h>
 #include <errno.h>
 #include <fcntl.h>
+#ifdef TH08_USE_FONTCONFIG
 #include <fontconfig/fontconfig.h>
+#endif
 #include <ft2build.h>
 #include FT_FREETYPE_H
 #include FT_TRUETYPE_TABLES_H
@@ -111,11 +113,17 @@ struct GdiBitmap : GdiObject
     std::vector<BYTE> pixels;
 };
 
+struct CachedGlyph
+{
+    int width, rows, left, top, advance;
+    std::vector<unsigned char> bitmap;
+};
+
 struct GdiFont : GdiObject
 {
-    GdiFont() : font(NULL), baselineOffset(0), library(NULL), face(NULL), pixelSize(0), ascent(0), syntheticBold(false) { kind = FONT; }
+    GdiFont() : font(NULL), baselineOffset(0), library(NULL), face(NULL), pixelSize(0), ascent(0), syntheticBold(false), cached(false) { kind = FONT; }
     GdiFont(TTF_Font *font_, int baselineOffset_)
-        : font(font_), baselineOffset(baselineOffset_), library(NULL), face(NULL), pixelSize(0), ascent(0), syntheticBold(false) { kind = FONT; }
+        : font(font_), baselineOffset(baselineOffset_), library(NULL), face(NULL), pixelSize(0), ascent(0), syntheticBold(false), cached(false) { kind = FONT; }
     ~GdiFont()
     {
         if (font != NULL) TTF_CloseFont(font);
@@ -128,6 +136,8 @@ struct GdiFont : GdiObject
     FT_Face face;
     int pixelSize, ascent;
     bool syntheticBold;
+    bool cached;
+    std::map<FT_ULong, CachedGlyph> glyphs;
 };
 
 struct GdiDc
@@ -142,7 +152,10 @@ struct GdiDc
 DWORD g_lastError;
 WNDPROC g_windowProcedure;
 SDL_Window *g_window;
+SDL_GameController *g_gameController;
+bool g_exitEventSent;
 std::map<DWORD, std::vector<MSG> > g_threadMessages;
+std::map<std::string, GdiFont *> g_gdiFontCache;
 pthread_mutex_t g_messageMutex = PTHREAD_MUTEX_INITIALIZER;
 
 std::string ExecutableSiblingPath(const char *filename)
@@ -212,6 +225,19 @@ const char *ResolveJapaneseFont()
         return path.c_str();
     }
 
+    // The H700 CFWs do not necessarily ship /etc/fonts. Prefer the font that
+    // accompanies this port before asking Fontconfig for a system match.
+    const char *localFonts[] = {"fonts/msgothic.ttc", "fonts/NotoSansJP-Regular.ttf"};
+    for (size_t i = 0; i < sizeof(localFonts) / sizeof(localFonts[0]); i++)
+    {
+        if (access(localFonts[i], R_OK) == 0)
+        {
+            path = localFonts[i];
+            return path.c_str();
+        }
+    }
+
+#ifdef TH08_USE_FONTCONFIG
     if (!FcInit()) return NULL;
     FcPattern *pattern = FcPatternCreate();
     if (pattern == NULL) return NULL;
@@ -229,6 +255,9 @@ const char *ResolveJapaneseFont()
         path = reinterpret_cast<const char *>(file);
     FcPatternDestroy(match);
     return path.empty() ? NULL : path.c_str();
+#else
+    return NULL;
+#endif
 }
 
 bool GetGdiFontSize(const char *path, int height, int *pixelSize, int *ascent)
@@ -411,6 +440,63 @@ void FillKeyboard(BYTE *state, bool directInput)
         MAP_KEY(VK_RETURN, SDL_SCANCODE_RETURN);
     }
 #undef MAP_KEY
+
+    bool startPressed = false;
+    bool backPressed = false;
+    bool guidePressed = false;
+    if (g_gameController != NULL)
+    {
+        const bool up = SDL_GameControllerGetButton(g_gameController, SDL_CONTROLLER_BUTTON_DPAD_UP) != 0;
+        const bool down = SDL_GameControllerGetButton(g_gameController, SDL_CONTROLLER_BUTTON_DPAD_DOWN) != 0;
+        const bool left = SDL_GameControllerGetButton(g_gameController, SDL_CONTROLLER_BUTTON_DPAD_LEFT) != 0;
+        const bool right = SDL_GameControllerGetButton(g_gameController, SDL_CONTROLLER_BUTTON_DPAD_RIGHT) != 0;
+        const bool shoot = SDL_GameControllerGetButton(g_gameController, SDL_CONTROLLER_BUTTON_A) != 0;
+        const bool bomb = SDL_GameControllerGetButton(g_gameController, SDL_CONTROLLER_BUTTON_B) != 0;
+        const bool focus = SDL_GameControllerGetButton(g_gameController, SDL_CONTROLLER_BUTTON_X) != 0;
+        const bool skip = SDL_GameControllerGetButton(g_gameController, SDL_CONTROLLER_BUTTON_Y) != 0;
+        startPressed = SDL_GameControllerGetButton(g_gameController, SDL_CONTROLLER_BUTTON_START) != 0;
+        backPressed = SDL_GameControllerGetButton(g_gameController, SDL_CONTROLLER_BUTTON_BACK) != 0;
+        guidePressed = SDL_GameControllerGetButton(g_gameController, SDL_CONTROLLER_BUTTON_GUIDE) != 0;
+
+        if (directInput)
+        {
+            state[DIK_UP] |= up ? 0x80 : 0;
+            state[DIK_DOWN] |= down ? 0x80 : 0;
+            state[DIK_LEFT] |= left ? 0x80 : 0;
+            state[DIK_RIGHT] |= right ? 0x80 : 0;
+            state[DIK_Z] |= shoot ? 0x80 : 0;
+            state[DIK_X] |= bomb ? 0x80 : 0;
+            state[DIK_LSHIFT] |= focus ? 0x80 : 0;
+            state[DIK_LCONTROL] |= skip ? 0x80 : 0;
+            // Handheld convention: Start pauses, like the TH06/TH07 ports.
+            // A (Z) confirms in menus; Back also pauses.
+            state[DIK_ESCAPE] |= (startPressed || backPressed) ? 0x80 : 0;
+        }
+        else
+        {
+            state[VK_UP] |= up ? 0x80 : 0;
+            state[VK_DOWN] |= down ? 0x80 : 0;
+            state[VK_LEFT] |= left ? 0x80 : 0;
+            state[VK_RIGHT] |= right ? 0x80 : 0;
+            state['Z'] |= shoot ? 0x80 : 0;
+            state['X'] |= bomb ? 0x80 : 0;
+            state[VK_SHIFT] |= focus ? 0x80 : 0;
+            state[VK_CONTROL] |= skip ? 0x80 : 0;
+            state[VK_ESCAPE] |= (startPressed || backPressed) ? 0x80 : 0;
+        }
+    }
+
+    const bool keyboardExit = keys[SDL_SCANCODE_F12] && keys[SDL_SCANCODE_ESCAPE];
+    if (!g_exitEventSent &&
+        ((startPressed && (backPressed || guidePressed)) || keyboardExit))
+    {
+        SDL_Event quitEvent;
+        memset(&quitEvent, 0, sizeof(quitEvent));
+        quitEvent.type = SDL_QUIT;
+        SDL_PushEvent(&quitEvent);
+        g_exitEventSent = true;
+        fprintf(stderr, "th08-input: exit hotkey\n");
+    }
 }
 } // namespace
 
@@ -627,9 +713,32 @@ HWND CreateWindowExA(DWORD, LPCSTR, LPCSTR title, DWORD style, int, int, int wid
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0)
     { fprintf(stderr, "th08-modern: SDL_Init failed: %s\n", SDL_GetError()); return NULL; }
     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1); SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 16);
+#ifdef TH08_GLES3
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+#else
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 1);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_COMPATIBILITY);
+#endif
+    if (g_gameController == NULL)
+    {
+        const int joystickCount = SDL_NumJoysticks();
+        for (int i = 0; i < joystickCount; i++)
+        {
+            if (!SDL_IsGameController(i))
+                continue;
+            g_gameController = SDL_GameControllerOpen(i);
+            if (g_gameController != NULL)
+            {
+                fprintf(stderr, "th08-input: controller: %s\n", SDL_GameControllerName(g_gameController));
+                break;
+            }
+        }
+        if (g_gameController == NULL)
+            fprintf(stderr, "th08-input: no SDL game controller; gptokeyb/keyboard only\n");
+    }
     Uint32 flags = SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN;
     if (style == WS_OVERLAPPEDWINDOW)
     {
@@ -648,7 +757,7 @@ HWND CreateWindowExA(DWORD, LPCSTR, LPCSTR title, DWORD style, int, int, int wid
     return reinterpret_cast<HWND>(g_window);
 }
 
-BOOL DestroyWindow(HWND) { if (g_window != NULL) SDL_DestroyWindow(g_window); g_window = NULL; SDL_Quit(); return TRUE; }
+BOOL DestroyWindow(HWND) { if (g_gameController != NULL) { SDL_GameControllerClose(g_gameController); g_gameController = NULL; } if (g_window != NULL) SDL_DestroyWindow(g_window); g_window = NULL; SDL_Quit(); return TRUE; }
 BOOL ShowWindow(HWND, int) { return TRUE; }
 BOOL MoveWindow(HWND, int, int, int, int, BOOL) { return TRUE; }
 int ShowCursor(BOOL show) { return SDL_ShowCursor(show ? SDL_ENABLE : SDL_DISABLE); }
@@ -706,13 +815,37 @@ HGDIOBJ SelectObject(HDC dcRaw, HGDIOBJ objectRaw)
     dc->font = static_cast<GdiFont *>(object);
     return old;
 }
-BOOL DeleteObject(HGDIOBJ value) { delete static_cast<GdiObject *>(value); return TRUE; }
+BOOL DeleteObject(HGDIOBJ value)
+{
+    if (value == NULL) return TRUE;
+    GdiObject *object = static_cast<GdiObject *>(value);
+    if (object->kind == GdiObject::FONT && static_cast<GdiFont *>(object)->cached)
+        return TRUE;
+    delete object;
+    return TRUE;
+}
 int SetBkMode(HDC, int mode) { return mode; }
 COLORREF SetTextColor(HDC raw, COLORREF color) { GdiDc *dc = static_cast<GdiDc *>(raw); COLORREF old = dc->color; dc->color = color; return old; }
+
+static std::string GdiFontCacheKey(const char *path, int height, int weight)
+{
+    char suffix[48];
+    snprintf(suffix, sizeof(suffix), "|%d|%d", height, weight);
+    return std::string(path) + suffix;
+}
+
 HFONT CreateFontA(int height, int, int, int, int weight, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, LPCSTR)
 {
     const char *path = ResolveJapaneseFont();
     if (path == NULL) return new GdiFont();
+
+    // Text is re-rendered for every outline pass; without this cache each
+    // string reloads the 9 MB MS Gothic TTC and initializes FreeType again.
+    const std::string key = GdiFontCacheKey(path, height, weight);
+    std::map<std::string, GdiFont *>::iterator cached = g_gdiFontCache.find(key);
+    if (cached != g_gdiFontCache.end())
+        return cached->second;
+
     GdiFont *outlineFont = new GdiFont();
     if (FT_Init_FreeType(&outlineFont->library) == 0
         && FT_New_Face(outlineFont->library, path, 0, &outlineFont->face) == 0
@@ -726,6 +859,8 @@ HFONT CreateFontA(int height, int, int, int, int weight, DWORD, DWORD, DWORD, DW
             outlineFont->pixelSize = pixelSize;
             outlineFont->ascent = ascent;
             outlineFont->syntheticBold = weight >= FW_SEMIBOLD && !(outlineFont->face->style_flags & FT_STYLE_FLAG_BOLD);
+            outlineFont->cached = true;
+            g_gdiFontCache[key] = outlineFont;
             return outlineFont;
         }
     }
@@ -746,7 +881,51 @@ HFONT CreateFontA(int height, int, int, int, int weight, DWORD, DWORD, DWORD, DW
     }
     if (weight >= FW_SEMIBOLD) TTF_SetFontStyle(font, TTF_STYLE_BOLD);
     TTF_SetFontHinting(font, TTF_HINTING_LIGHT);
-    return new GdiFont(font, haveMetrics ? ascent - TTF_FontAscent(font) : 0);
+    GdiFont *result = new GdiFont(font, haveMetrics ? ascent - TTF_FontAscent(font) : 0);
+    result->cached = true;
+    g_gdiFontCache[key] = result;
+    return result;
+}
+
+static CachedGlyph *GetCachedGlyph(GdiFont *font, FT_ULong character)
+{
+    std::map<FT_ULong, CachedGlyph>::iterator found = font->glyphs.find(character);
+    if (found != font->glyphs.end())
+        return &found->second;
+
+    if (font->glyphs.size() >= 8192)
+        font->glyphs.clear();
+
+    if (FT_Load_Char(font->face, character, FT_LOAD_NO_BITMAP | FT_LOAD_IGNORE_GLOBAL_ADVANCE_WIDTH) != 0)
+        return NULL;
+    FT_GlyphSlot glyph = font->face->glyph;
+    const int advance = static_cast<int>((glyph->advance.x + (font->syntheticBold ? 64 : 0) + 63) >> 6);
+    if (font->syntheticBold
+        && FT_Outline_Embolden(&glyph->outline, FT_MulDiv(font->pixelSize, 64, 24)) != 0)
+    {
+        return NULL;
+    }
+    if (FT_Render_Glyph(glyph, FT_RENDER_MODE_NORMAL) != 0 || glyph->bitmap.pixel_mode != FT_PIXEL_MODE_GRAY)
+        return NULL;
+
+    CachedGlyph entry;
+    entry.width = static_cast<int>(glyph->bitmap.width);
+    entry.rows = static_cast<int>(glyph->bitmap.rows);
+    entry.left = glyph->bitmap_left;
+    entry.top = glyph->bitmap_top;
+    entry.advance = advance;
+    if (entry.width > 0 && entry.rows > 0 && glyph->bitmap.buffer != NULL)
+    {
+        entry.bitmap.resize(static_cast<size_t>(entry.width) * entry.rows);
+        const int stride = glyph->bitmap.pitch >= 0 ? glyph->bitmap.pitch : -glyph->bitmap.pitch;
+        for (int row = 0; row < entry.rows; ++row)
+        {
+            const int sourceRow = glyph->bitmap.pitch >= 0 ? row : entry.rows - 1 - row;
+            const unsigned char *source = glyph->bitmap.buffer + sourceRow * stride;
+            memcpy(&entry.bitmap[static_cast<size_t>(row) * entry.width], source, entry.width);
+        }
+    }
+    return &font->glyphs.insert(std::make_pair(character, entry)).first->second;
 }
 HBITMAP CreateDIBSection(HDC, const void *infoRaw, UINT, VOID **pixels, HANDLE, DWORD)
 {
@@ -769,34 +948,23 @@ BOOL TextOutA(HDC dcRaw, int x, int y, LPCSTR text, int length)
             const FT_ULong character = position[0] | (static_cast<FT_ULong>(position[1]) << 8)
                 | (static_cast<FT_ULong>(position[2]) << 16) | (static_cast<FT_ULong>(position[3]) << 24);
             if (character == 0) break;
-            if (FT_Load_Char(dc->font->face, character, FT_LOAD_NO_BITMAP | FT_LOAD_IGNORE_GLOBAL_ADVANCE_WIDTH) != 0)
+            CachedGlyph *glyph = GetCachedGlyph(dc->font, character);
+            if (glyph == NULL)
             {
                 succeeded = false;
                 break;
             }
-            FT_GlyphSlot glyph = dc->font->face->glyph;
-            const int advance = static_cast<int>((glyph->advance.x + (dc->font->syntheticBold ? 64 : 0) + 63) >> 6);
-            if (dc->font->syntheticBold
-                && FT_Outline_Embolden(&glyph->outline, FT_MulDiv(dc->font->pixelSize, 64, 24)) != 0)
+            for (int row = 0; row < glyph->rows; ++row)
             {
-                succeeded = false;
-                break;
-            }
-            if (FT_Render_Glyph(glyph, FT_RENDER_MODE_NORMAL) != 0 || glyph->bitmap.pixel_mode != FT_PIXEL_MODE_GRAY)
-            {
-                succeeded = false;
-                break;
-            }
-            const FT_Bitmap &bitmap = glyph->bitmap;
-            for (unsigned row = 0; row < bitmap.rows; ++row)
-            {
-                const unsigned char *source = bitmap.buffer + static_cast<int>(row) * bitmap.pitch;
-                for (unsigned column = 0; column < bitmap.width; ++column)
-                    PutGdiTextPixel(dc->bitmap, x + glyph->bitmap_left + static_cast<int>(column),
-                                    y + dc->font->ascent - glyph->bitmap_top + static_cast<int>(row),
+                const unsigned char *source = glyph->bitmap.empty()
+                    ? NULL
+                    : &glyph->bitmap[static_cast<size_t>(row) * glyph->width];
+                for (int column = 0; column < glyph->width; ++column)
+                    PutGdiTextPixel(dc->bitmap, x + glyph->left + column,
+                                    y + dc->font->ascent - glyph->top + row,
                                     dc->color, static_cast<BYTE>(source[column] * 17 / 256), true);
             }
-            x += advance;
+            x += glyph->advance;
         }
         SDL_free(characters);
         return succeeded ? TRUE : FALSE;

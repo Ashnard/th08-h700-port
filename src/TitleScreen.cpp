@@ -3445,6 +3445,13 @@ ChainCallbackResult TitleScreen::OnUpdateReplayMenu()
                                             (u32)this->currentReplay->header.stageReplayData[i]);
                 }
             }
+#else
+            // The portable layout already stores resolved stage pointers, so the
+            // rebasing loop above is compiled out. Keep its post-loop value of i
+            // anyway: the spell card name sprite index below is derived from it,
+            // and leaving i at a stale value from the replay enumeration loops
+            // selects an out-of-range sprite and crashes in SetSprite.
+            i = MAX_STAGES;
 #endif
 
             this->cursor = 0;

@@ -18,6 +18,10 @@ VertexDiffuseXyzrhw::VertexDiffuseXyzrhw()
 }
 
 DIFFABLE_STATIC(AnmManager *, g_AnmManager);
+
+// Side table: script count per AnmManager::anmFiles slot.  Kept out of AnmLoaded
+// so the reconstructed struct layout and its C_ASSERT offsets stay unchanged.
+static int g_AnmScriptCounts[256];
 DIFFABLE_STATIC_ARRAY(VertexTex1DiffuseXyzrhw, 4, g_QuadVertices);
 DIFFABLE_STATIC_ARRAY(VertexTex0Xyzrhw, 4, g_AnmManagerUntexturedQuadVertices);
 DIFFABLE_STATIC_ARRAY(VertexTex0Xyzrhw, 4, g_BackgroundQuadVertices);
@@ -79,6 +83,43 @@ void AnmLoaded::SetAndExecuteScript(AnmVm *vm, AnmRawInstr *beginningOfScript)
         g_AnmManager->ExecuteScript(vm);
         g_AnmManager->scriptsStartedThisFrame++;
     }
+}
+
+void AnmLoaded::SetAndExecuteScriptByIdx(AnmVm *vm, int scriptIdx)
+{
+    static int loggedInvalidScripts = 0;
+    const int scriptCount = g_AnmScriptCounts[this->anmIdx];
+
+    if (this->numberEntriesToBeLoaded != 0)
+    {
+        memset(vm, 0, sizeof(AnmVm));
+        return;
+    }
+
+    if (this->scripts == NULL || scriptIdx < 0 || scriptIdx >= scriptCount)
+    {
+        memset(vm, 0, sizeof(AnmVm));
+        if (loggedInvalidScripts++ < 16)
+        {
+            fprintf(stderr, "th08-anm: script index %d out of range (count %d, anm %d)\n",
+                    scriptIdx, scriptCount, this->anmIdx);
+        }
+        return;
+    }
+
+    AnmRawInstr *beginningOfScript = this->scripts[scriptIdx];
+    if (beginningOfScript == NULL || (unsigned long long)beginningOfScript < 0x10000ULL)
+    {
+        memset(vm, 0, sizeof(AnmVm));
+        if (loggedInvalidScripts++ < 16)
+        {
+            fprintf(stderr, "th08-anm: invalid script pointer %p at %d (anm %d)\n",
+                    (void *)beginningOfScript, scriptIdx, this->anmIdx);
+        }
+        return;
+    }
+
+    this->SetAndExecuteScript(vm, beginningOfScript);
 }
 
 f32 AnmVm::GetFloatVar(f32 varId)
@@ -2381,6 +2422,10 @@ AnmLoaded *AnmManager::ReadAnmEntries(int anmIdx, const char *filename)
         curEntry = (AnmRawEntry *)(((u8 *)curEntry) + curEntry->nextOffset);
     }
 
+    // The first pass is the only place that counts scripts; the second pass's
+    // LoadExternalTextureData does not advance the counter.
+    const int scriptTotal = totalScripts;
+
     anmLoaded->totalEntries = totalEntries;
 
     anmLoaded->textures = (AnmEntry *)g_ZunMemory.Alloc(totalEntries * sizeof(AnmEntry));
@@ -2411,6 +2456,7 @@ AnmLoaded *AnmManager::ReadAnmEntries(int anmIdx, const char *filename)
         curEntry = (AnmRawEntry *)(((u8 *)curEntry) + curEntry->nextOffset);
     }
 
+    g_AnmScriptCounts[anmIdx] = scriptTotal;
     return anmLoaded;
 }
 
@@ -2569,7 +2615,7 @@ int AnmManager::LoadTextureData(AnmLoaded *anmLoaded, i32 entryNumber, i32 curre
             if (this->CreateTextureFromFile(&anmLoaded->textures[entryNumber], startOfEntry->format,
                                             startOfEntry->colorKey) != ZUN_SUCCESS)
             {
-                g_GameErrorContext.Fatal(TH_ERR_ANMMANAGER_EXTERN_TEXTURE_CORRUPTED, path);
+                g_GameErrorContext.Fatal(TH_ERR_ANMMANAGER_EXTERNAL_TEXTURE_LOAD_FAILED, path);
                 return ZUN_ERROR;
             }
         }

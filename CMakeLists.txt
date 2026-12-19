@@ -2,6 +2,10 @@ cmake_minimum_required(VERSION 3.20)
 
 project(th08-modern LANGUAGES CXX)
 
+option(TH08_GLES3 "Build the H700 OpenGL ES 3 renderer" OFF)
+option(TH08_H700_OPT_GAME "Compile hot gameplay TUs at -O2 for the H700 port" OFF)
+option(TH08_USE_FONTCONFIG "Use Fontconfig as a system Japanese font fallback" ON)
+
 if(CMAKE_SIZEOF_VOID_P EQUAL 8)
     set(TH08_PORTABLE_NATIVE_LAYOUT ON)
 elseif(NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
@@ -82,15 +86,25 @@ if(WIN32)
     list(APPEND TH08_GAME_SOURCES src/modern/windows_runtime.cpp)
     add_executable(th08-modern WIN32 ${TH08_GAME_SOURCES})
 elseif(UNIX AND NOT APPLE)
+    if(TH08_GLES3)
+        set(TH08_LINUX_RENDERER_SOURCES
+            src/modern/linux/d3d8_gles.cpp
+            src/modern/linux/gles_compat.cpp
+        )
+    else()
+        set(TH08_LINUX_RENDERER_SOURCES
+            src/modern/linux/d3d8_compat.cpp
+        )
+    endif()
     set(TH08_LINUX_ADAPTER_SOURCES
-        src/modern/linux/d3d8_compat.cpp
+        ${TH08_LINUX_RENDERER_SOURCES}
         src/modern/linux/d3dx8_compat.cpp
         src/modern/linux/linux_compat.cpp
         src/modern/linux/linux_runtime.cpp
         src/modern/linux/render_audit.cpp
     )
     set(TH08_LINUX_HOT_ADAPTER_SOURCES
-        src/modern/linux/d3d8_compat.cpp
+        ${TH08_LINUX_RENDERER_SOURCES}
         src/modern/linux/d3dx8_compat.cpp
         src/modern/linux/linux_compat.cpp
     )
@@ -188,12 +202,18 @@ elseif(UNIX AND NOT APPLE)
     pkg_check_modules(SDL2 REQUIRED IMPORTED_TARGET sdl2)
     pkg_check_modules(SDL2_IMAGE REQUIRED IMPORTED_TARGET SDL2_image)
     pkg_check_modules(SDL2_TTF REQUIRED IMPORTED_TARGET SDL2_ttf)
-    find_package(Fontconfig REQUIRED)
+    if(TH08_USE_FONTCONFIG)
+        find_package(Fontconfig REQUIRED)
+    endif()
     find_package(Freetype REQUIRED)
-    # Prefer the broadly deployed libGL.so.1 runtime ABI over GLVND's separate
-    # libOpenGL.so.0 dispatch library for the 32-bit portable build.
-    set(OpenGL_GL_PREFERENCE LEGACY)
-    find_package(OpenGL REQUIRED)
+    if(TH08_GLES3)
+        pkg_check_modules(GLES REQUIRED IMPORTED_TARGET glesv2)
+    else()
+        # Prefer the broadly deployed libGL.so.1 runtime ABI over GLVND's separate
+        # libOpenGL.so.0 dispatch library for the 32-bit portable build.
+        set(OpenGL_GL_PREFERENCE LEGACY)
+        find_package(OpenGL REQUIRED)
+    endif()
     find_package(Threads REQUIRED)
 
     target_compile_definitions(th08-modern PRIVATE
@@ -201,6 +221,9 @@ elseif(UNIX AND NOT APPLE)
         _FILE_OFFSET_BITS=64
         _TIME_BITS=64
     )
+    if(TH08_GLES3)
+        target_compile_definitions(th08-modern PRIVATE TH08_GLES3)
+    endif()
     target_compile_options(th08-modern PRIVATE
         # Keep the original /Od-style TU boundaries in every CMake build type.
         -O0
@@ -220,7 +243,53 @@ elseif(UNIX AND NOT APPLE)
             COMPILE_OPTIONS "-O2;-fno-strict-aliasing"
         )
     endif()
-    target_link_options(th08-modern PRIVATE -rdynamic)
+    # PBG/LZSS decoding is pure data work and dominates the first-load pause on
+    # the H700. It does not affect the reconstructed gameplay TUs, which stay at
+    # -O0 for behavioural parity.
+    if(TH08_GLES3)
+        set_source_files_properties(
+            src/pbg/Lzss.cpp
+            src/pbg/PbgArchive.cpp
+            src/pbg/PbgFile.cpp
+            PROPERTIES COMPILE_OPTIONS "-O2"
+        )
+    endif()
+    # H700 performance experiment: these are the gameplay/draw TUs that dominate
+    # the spell-card CPU spike. -O0 remains the default so reconstruction builds
+    # keep their original code generation.
+    if(TH08_GLES3 AND TH08_H700_OPT_GAME)
+        set(TH08_H700_HOT_GAME_SOURCES
+            src/AnmManager.cpp
+            src/Background.cpp
+            src/BulletManager.cpp
+            src/EclExIns.cpp
+            src/EclHelpers.cpp
+            src/EclOperandsFloat.cpp
+            src/EclOperandsInt.cpp
+            src/EclRun.cpp
+            src/EffectManager.cpp
+            src/EnemyManager.cpp
+            src/EnemyManagerUpdate.cpp
+            src/GameManager.cpp
+            src/Gui.cpp
+            src/ItemManager.cpp
+            src/Player.cpp
+            src/Spellcard.cpp
+            src/Supervisor.cpp
+            src/TextHelper.cpp
+        )
+        set_source_files_properties(${TH08_H700_HOT_GAME_SOURCES} PROPERTIES
+            COMPILE_OPTIONS "-O2;-fno-strict-aliasing;-fwrapv"
+        )
+        # Menu/loading paths are CPU-bound on the H700. Keep AsciiManager.cpp at
+        # -O0: it provides the shared inline AnmVmBase::Initialize, and
+        # -fkeep-inline-functions would also emit libstdc++ inline math wrappers
+        # such as std::hypot, pulling in GLIBC_2.35 symbols.
+        set_source_files_properties(src/TitleScreen.cpp PROPERTIES
+            COMPILE_OPTIONS "-O2;-fno-strict-aliasing;-fwrapv"
+        )
+    endif()
+    target_link_options(th08-modern PRIVATE -rdynamic -static-libstdc++ -static-libgcc)
     if(NOT TH08_PORTABLE_NATIVE_LAYOUT)
         target_compile_options(th08-modern PRIVATE -fno-pie)
         target_link_options(th08-modern PRIVATE
@@ -234,16 +303,22 @@ elseif(UNIX AND NOT APPLE)
     target_include_directories(th08-modern BEFORE PRIVATE
         "${CMAKE_SOURCE_DIR}/src/modern/linux/include"
     )
+    if(TH08_USE_FONTCONFIG)
+        target_compile_definitions(th08-modern PRIVATE TH08_USE_FONTCONFIG)
+    endif()
     target_link_libraries(th08-modern PRIVATE
         PkgConfig::SDL2
         PkgConfig::SDL2_IMAGE
         PkgConfig::SDL2_TTF
-        Fontconfig::Fontconfig
         Freetype::Freetype
-        OpenGL::GL
+        $<$<BOOL:${TH08_GLES3}>:PkgConfig::GLES>
+        $<$<NOT:$<BOOL:${TH08_GLES3}>>:OpenGL::GL>
         Threads::Threads
         dl
     )
+    if(TH08_USE_FONTCONFIG)
+        target_link_libraries(th08-modern PRIVATE Fontconfig::Fontconfig)
+    endif()
     add_custom_command(TARGET th08-modern POST_BUILD
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different
                 "${CMAKE_SOURCE_DIR}/resources/modern-icon.png"

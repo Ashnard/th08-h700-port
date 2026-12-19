@@ -1,0 +1,125 @@
+# H700 handheld port (Touhou 8: Imperishable Night)
+
+This branch (`h700-port`) adds an Anbernic H700 / RG35XX H handheld port to the
+upstream [N0zoM1z0/th08](https://github.com/N0zoM1z0/th08) native 64-bit Linux port.
+The current release is **1.0 beta 2**, based on upstream tag `v0.2.2-linux-64bit`
+(`18137770b586835af4c5d4fcc7f51497b240e51c`).
+
+The upstream reconstruction itself is unchanged. The H700-specific renderer, input,
+font handling, packaging sources and fixes live in this branch; see
+[BUILDING.md](BUILDING.md) for the exact build and package layout.
+
+## What the H700 port adds
+
+- **Native OpenGL ES 3 renderer** (`src/modern/linux/d3d8_gles.cpp`,
+  `gles_compat.cpp`, `gles_compat.hpp`) selected with `-DTH08_GLES3=ON`. The existing
+  desktop-OpenGL compatibility backend remains unchanged for non-GLES3 builds.
+  The GLES path renders at 640×480 into an FBO and presents with an upright
+  `glBlitFramebuffer` (or the tagged-quad fallback), letterboxing to a 4:3 image on
+  non-4:3 drawables.
+- **Tracked GL state safety.** GLES has no `glPushAttrib`/`glPopAttrib`; the
+  compatibility helpers are no-ops. `FlushBackbuffer` and `Present` now snapshot and
+  restore `GlesCompat::State` instead of leaving `GL_REPLACE`, disabled alpha/fog or
+  texture state behind for following game draws.
+- **Cached text and glyph rendering.** `CreateFontA` caches loaded faces by
+  path/size/weight, glyphs are cached per character, and the bundled
+  `fonts/NotoSansJP-Regular.ttf` (or optional `fonts/msgothic.ttc`) is resolved
+  directly in the game directory. `AsciiManager`'s shared inline definition stays at
+  `-O0`, while `TitleScreen.cpp` is compiled at `-O2` with `TH08_H700_OPT_GAME=ON` for
+  the loading/menu paths. PBG/LZSS decoding and the hot gameplay TUs are at `-O2`.
+- **Optional Fontconfig.** `TH08_USE_FONTCONFIG` defaults to `ON` for upstream desktop
+  builds; the H700 release is built with `-DTH08_USE_FONTCONFIG=OFF`, so it has no
+  `libfontconfig.so.1` load-time dependency. The bundled Noto font is always found
+  directly; `fonts.conf` is kept for Fontconfig-enabled builds.
+- **Correct controller mapping and clean exit.** `th08.ini` maps south face (`b`) to
+  shoot (`z`), east face (`a`) to bomb (`x`), faces/L1 to focus/skip, Start and
+  Back/Select to Escape (`esc`), and Guide to F12. The direct SDL controller path in
+  `linux_compat.cpp` maps A/B/X/Y to shoot/bomb/focus/skip and Start/Back/Guide to the
+  same clean-exit logic. Menu (Guide)+Start (`F12+Esc`), native Back+Start/Guide+Start
+  or a clean SDL_QUIT writes `th08.cfg` and exits through the game's normal shutdown.
+- **Launcher support for NextUI's H700 layout.** `Touhou 8.sh` finds
+  `/mnt/SDCARD/Emus/h700/PORTS.pak/PortMaster`, checks for the data/font files and
+  keeps gptokeyb2's force-kill hotkey on L3. Clean/test packages include metadata
+  and `screenshot.jpg` both at root and inside `th08/` so NextUI's `.ports/` layout
+  and artwork scan both work.
+- **Upstream v0.2.2 sync.** All fixes through upstream tag `v0.2.2-linux-64bit` are
+  included (ECL subroutine whole-context copy, runtime-sized resets/ECL position
+  reads, LastWord replay label, retail state-ownership sync, literal/evidence
+  repairs). `TH08_USE_FONTCONFIG=OFF`, static libstdc++/libgcc and the
+  `TitleScreen` optimization are H700 package choices; the default upstream build
+  options remain available.
+
+## Fixes carried in 1.0 beta 2
+
+- **Replay/practice crash fix is in the packaged binary.** In
+  `TitleScreen::OnUpdateReplayMenu`, the portable build compiles out the
+  `for (i = 0; i < MAX_STAGES; i++)` rebasing loop, leaving `i` at 15 or 45 from the
+  replay enumeration loops. The spell-card name sprite index `i + 2` then indexes
+  past `resulttext.anm` and crashes in `SetSprite`. The portable branch now restores
+  the loop post-condition (`i = MAX_STAGES`), so the index is `11` as intended.
+- **Item ANM script guard retained.** `AnmLoaded::SetAndExecuteScriptByIdx` keeps the
+  per-slot script-count side table and validates the index/pointer before executing a
+  script, preventing the earlier item-subscript crash while staying out of the
+  reconstructed struct layout.
+- **Fontconfig is no longer a hard dependency** of the H700 package.
+- **No GLIBC_2.35 floor.** The release binary's maximum required symbol version is
+  `GLIBC_2.34`, matching the H700 BaseOS floor. `AsciiManager.cpp` deliberately stays
+  at `-O0`: emitting its kept inline functions at `-O2` pulls in libstdc++
+  `std::hypot` wrappers that require `hypotf@GLIBC_2.35`.
+- **libstdc++/libgcc are linked statically** (`-static-libstdc++ -static-libgcc`), so
+  the packages do not depend on the CFW C++ runtime libraries.
+
+## Data and fonts
+
+Supply your own Japanese Touhou 8 v1.00d files in the game directory:
+
+- `th08.dat` (46,838,025 bytes)
+- `thbgm.dat` (449,961,024 bytes)
+
+Do not copy the original `th08.exe`; it is not needed at runtime. The clean packages
+include `fonts/NotoSansJP-Regular.ttf` and its OFL licence. A `fonts/msgothic.ttc` file
+is optional and takes priority when present. The game creates `th08.cfg`, `score.dat`,
+`backup/`, `replay/` and logs as needed.
+
+## Controls
+
+| Input | Action |
+|---|---|
+| D-pad / left stick | Move |
+| South face (`b`) / `Z` | Shoot / confirm |
+| East face (`a`) / `X` | Bomb / cancel |
+| L1 / West face (`x`) / Left Shift | Focus |
+| R1 / North face (`y`) / Left Ctrl | Skip dialogue |
+| Start / Back/Select / Esc | Pause / menu |
+| Menu (Guide) + Start | Exit cleanly and save `th08.cfg` |
+
+Under gptokeyb2, physical `a` is the east/right face button and `b` is the
+south/bottom face button; both Start and Back map to Escape. Direct SDL controller
+input additionally recognizes Back+Start and Guide+Start as clean exit combinations
+when the controller is visible to SDL. Physical keyboard `F12+Esc` is also handled.
+
+## Known limitations
+
+- Initial loading is still long (~30–40 s on the H700) due to the game's
+  frame-gated preloading; the upstream PBG cache / preload-budget experiments were
+  reverted and are not included.
+- Menu/loading and dense spell-card sections may still dip below 60 fps. 1.0 beta 2
+  adds the upstream state fixes and `TitleScreen.cpp` optimization but makes no
+  claim of measured device frame-rate improvement yet.
+- muOS/Knulli packages use the bundled KMSDRM/Wayland SDL2 stack and are not
+  device-validated; NextUI/BaseOS was validated on an RG35XX H with 1.0 beta 1.
+- **Device validation of the new 1.0 beta 2 binary is pending.** The replay/practice
+  fix, Fontconfig removal, GL state restore and upstream v0.2.2 sync are covered by
+  source review, the Ubuntu 22.04 cross-build, disassembly/ELF checks and a native
+  Xvfb/Mesa GLES smoke run, but the new build still needs a device test.
+
+## Credits and licence
+
+- Original game: Team Shanghai Alice / ZUN. The game data and music are not
+  distributed; supply your own Japanese v1.00d `th08.dat` and `thbgm.dat`.
+- TH08 reconstruction and upstream portable 64-bit port:
+  [N0zoM1z0/th08](https://github.com/N0zoM1z0/th08), MIT licence (KSS / N0zoM1z0 and
+  contributors). See `LICENSE`.
+- H700 GLES3 renderer and port changes: this branch, MIT.
+- Noto Sans JP Regular: SIL OFL 1.1.
+- No game data or MS Gothic is redistributed in the clean packages.

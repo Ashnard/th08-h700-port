@@ -509,7 +509,7 @@ struct AnmLoaded
         vm->fontHeight = 15;
         vm->fontWidth = 15;
 
-        this->SetAndExecuteScript(vm, this->scripts[scriptIdx]);
+        this->SetAndExecuteScriptByIdx(vm, scriptIdx);
     }
 
     AnmLoadedSprite *GetSprite(int sprite)
@@ -528,12 +528,13 @@ struct AnmLoaded
     {
         vm->anmFile = this;
         vm->scriptIndex = scriptIdx;
-        this->SetAndExecuteScript(vm, this->scripts[scriptIdx]);
+        this->SetAndExecuteScriptByIdx(vm, scriptIdx);
     }
 
     void ExecuteAnmIdxArray(AnmVm *vm, i32 scriptIdx, i32 count);
     ZunResult SetSprite(AnmVm *vm, int spriteIdx);
     void SetAndExecuteScript(AnmVm *vm, AnmRawInstr *beginningOfScript);
+    void SetAndExecuteScriptByIdx(AnmVm *vm, int scriptIdx);
 };
 
 C_ASSERT(sizeof(AnmLoaded) == 0x1c);

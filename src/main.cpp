@@ -88,6 +88,18 @@ DIFFABLE_STATIC(GameWindow, g_GameWindow);
 
 using namespace th08;
 
+#ifdef TH08_MODERN_PORT
+namespace
+{
+// Install the fatal-signal handler before C++ static initialization so an
+// early startup fault still leaves a modern-crash.txt stack.
+__attribute__((constructor(101))) void InstallEarlyCrashReporter()
+{
+    modern::InstallCrashReporter();
+}
+} // namespace
+#endif
+
 #pragma var_order(d3dDeviceStatus, msg, renderResult, i)
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR pCmdLine, int nCmdShow)
 {
@@ -99,6 +111,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR pCmdLine
     renderResult = RENDER_RESULT_KEEP_RUNNING;
 
 #ifdef TH08_MODERN_PORT
+    fprintf(stderr, "th08-build: 1.0-beta2\n");
+    fflush(stderr);
     modern::InstallCrashReporter();
     if (!modern::ConfigureDataDirectory())
         return EXIT_FAILURE;
@@ -345,7 +359,9 @@ RenderResult GameWindow::Render()
 
         g_Supervisor.d3dDevice->SetViewport(&g_Supervisor.viewport);
 
+        const f64 profileStart = this->GetTimestamp();
         calcChainResult = g_Chain.RunCalcChain();
+        const f64 profileAfterCalc = this->GetTimestamp();
         g_SoundPlayer.ProcessQueues();
 
         if (calcChainResult == 0)
@@ -373,9 +389,33 @@ RenderResult GameWindow::Render()
             g_Supervisor.d3dDevice->EndScene();
             this->framesSinceRedraw = 0;
         }
+        const f64 profileAfterDraw = this->GetTimestamp();
 
         this->curTimestamp = this->GetTimestamp();
         Present();
+        const f64 profileAfterPresent = this->GetTimestamp();
+
+        if (getenv("TH08_FRAME_PROFILE") != NULL)
+        {
+            static f64 calcMs = 0.0;
+            static f64 drawMs = 0.0;
+            static f64 presentMs = 0.0;
+            static unsigned profileFrames = 0;
+            calcMs += (profileAfterCalc - profileStart) * 1000.0;
+            drawMs += (profileAfterDraw - profileAfterCalc) * 1000.0;
+            presentMs += (profileAfterPresent - profileAfterDraw) * 1000.0;
+            profileFrames++;
+            if ((profileFrames % 60) == 0)
+            {
+                fprintf(stderr, "th08-frame: calc=%.2fms draw=%.2fms present=%.2fms frames=%u\n",
+                        calcMs / profileFrames, drawMs / profileFrames, presentMs / profileFrames,
+                        profileFrames);
+                calcMs = 0.0;
+                drawMs = 0.0;
+                presentMs = 0.0;
+                profileFrames = 0;
+            }
+        }
     }
     else
     {
