@@ -83,9 +83,9 @@ Build options:
 
 - `TH08_GLES3=ON` selects the H700 GLES3 backend (`d3d8_gles.cpp` + `gles_compat.cpp`)
   instead of the upstream desktop-OpenGL 2.1 compatibility backend.
-- `TH08_H700_OPT_GAME=ON` compiles the 19 hot gameplay/draw TUs at `-O2` with
-  `-fno-strict-aliasing -fwrapv`, plus `TitleScreen.cpp` at `-O2` for the loading/menu
-  path. `AsciiManager.cpp` intentionally stays at `-O0`: it provides the shared inline
+- `TH08_H700_OPT_GAME=ON` compiles the 18 hot gameplay/draw TUs at `-O2` with
+  `-fno-strict-aliasing -fwrapv`, plus `TitleScreen.cpp` at `-O2` (19 TUs total) for
+  the loading/menu path. `AsciiManager.cpp` intentionally stays at `-O0`: it provides the shared inline
   `AnmVmBase::Initialize`, and `-fkeep-inline-functions` would emit libstdc++
   `std::hypot` wrappers that pull in `hypotf@GLIBC_2.35`. The GLES platform adapter
   files and PBG/LZSS decoders are also `-O2`; other reconstructed game TUs stay `-O0`.
