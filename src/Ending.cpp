@@ -124,7 +124,7 @@ void Ending::UpdateAndDrawFade()
                   spriteIdx, fadeTime)
 ZunResult Ending::RunEndingScript()
 {
-    char textBuffer[68];
+    char textBuffer[512];
     i32 index;
     ZunBool lineEndDisplayed;
     i32 i;
@@ -362,8 +362,11 @@ ZunResult Ending::RunEndingScript()
             goto end_of_parse;
 
         default:
-            textBuffer[index] = *this->scriptCursor;
-            textBuffer[index + 1] = *(this->scriptCursor + 1);
+            if (index + 2 < (i32)sizeof(textBuffer))
+            {
+                textBuffer[index] = *this->scriptCursor;
+                textBuffer[index + 1] = *(this->scriptCursor + 1);
+            }
             index += 2;
             this->scriptCursor += 2;
             break;

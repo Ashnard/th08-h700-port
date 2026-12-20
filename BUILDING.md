@@ -1,15 +1,19 @@
 # Building the H700 aarch64 TH08 port
 
 This describes the build and packaging used for the H700 `th08.aarch64` in release
-1.0 beta 3 (`h700-port` branch). The full source is archived from the release tag; no
-game data (`th08.dat`, `thbgm.dat`) is included in the source archive or clean packages.
+2.0 (`english` branch, based on the Japanese 1.0 beta 3 `h700-port` branch). The full
+source is archived from the release tag; no game data (`th08.dat`, `thbgm.dat`) is
+included in the source archive or clean packages. The generated `english/` translation
+tree is also excluded from the source archive; clean packages ship a pre-generated
+copy with attribution/licence notices.
 
 ## Upstream base and branch layout
 
 - Upstream: <https://github.com/N0zoM1z0/th08>.
 - Base: tag `v0.2.2-linux-64bit`, commit
   `18137770b586835af4c5d4fcc7f51497b240e51c` on `port/portable-64bit`.
-- H700 branch: `h700-port` (release tag `v1.0-beta3`). Upstream v0.2.2 already
+- H700 branch: `english` (release tag `v2.0`), based on the Japanese 1.0 beta 3
+  branch `h700-port` (tag `v1.0-beta3`). Upstream v0.2.2 already
   includes the portable-64bit runtime/state fixes through 2026-11-20 (ECL subroutine
   context copy, runtime-sized resets, LastWord replay label, retail state-ownership
   sync, literal repairs, etc.). The H700 branch adds the native GLES3 backend,
@@ -100,8 +104,8 @@ its contents or stripping symbols.
 
 Release binary verification:
 
-- ELF64 AArch64 PIE, 1,370,960 bytes, SHA-256
-  `0a8a2523a62971d142a4016a3680da22232165bc4e04df0331f8f2c9f7b39130`
+- ELF64 AArch64 PIE, 1,511,088 bytes, SHA-256
+  `50357be827c514ca2c6d3470701c368cfe2e4c704cc2ea1643b76a681d5f7ebf`
 - max `GLIBC_2.34`
 - `NEEDED`: `libfreetype.so.6`, `libSDL2_image-2.0.so.0`, `libSDL2_ttf-2.0.so.0`,
   `libSDL2-2.0.so.0`, `libGLESv2.so.2`, `libm.so.6`, `libc.so.6` (plus the AArch64 ELF
@@ -113,9 +117,30 @@ aarch64-linux-gnu-readelf -d build-aarch64/th08-modern | grep NEEDED
 aarch64-linux-gnu-objdump -T build-aarch64/th08-modern | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1
 # expected: GLIBC_2.34
 aarch64-linux-gnu-strings build-aarch64/th08-modern | grep 'th08-build:'
-# expected: th08-build: 1.0-beta3
+# expected: th08-build: 2.0
 sha256sum build-aarch64/th08-modern
 ```
+
+## English translation tree (offline generation)
+
+The clean packages include a pre-generated `english/` override tree generated offline
+from the user's own Japanese v1.00d `th08.dat` and the THPatch `lang_en` snapshot
+(`th08/`, `stringdefs.js`, `themes.js`; workspace snapshot dated 2026-12-19). The
+generator uses only the Python 3 standard library and is included in the source tree:
+
+```sh
+python3 tools/th08_english.py \
+  --game-dir "/path/to/Touhou 8 - Imperishable Night" \
+  --patch-dir "/path/to/thcrap/lang_en-snapshot" \
+  --out "/path/to/th08/english"
+```
+
+It writes 32 patched `msg*.dat` files, 12 patched `end*.end` files,
+`sprt/musiccmt.txt`, `spells.dat` (222 entries), `spellcomments.dat`, `ui.dat` and 49
+translated images (97 files total). The generated directory is `.gitignore`d and must
+not be committed to the source repository; clean packages include it along with
+`TH08-English-NOTICE.txt` and `TH08-English-CC-BY-SA-4.0.txt` under `licenses/`. See
+`ENGLISH.md` for runtime behavior and the generator details.
 
 ## Native build and smoke test
 
@@ -141,12 +166,16 @@ SDL_VIDEODRIVER=x11 SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1 \
   xvfb-run -a -s "-screen 0 640x480x24" ./th08-modern --data-dir "$PWD"
 ```
 
-The 2026-12-19 beta 3 native smoke run reached `th08-build: 1.0-beta3`, initialized Mesa
-GLES3 on llvmpipe, loaded `th08.dat`/font data, and presented the title/attract scenes
-through 2940+ frames in the second run with no `modern-crash.txt`. The
-first-load phase is frame-gated, so it takes about 30–40 seconds even under Xvfb; the
-screenshot at ~42 s shows the attract/gameplay scene. The packaged clean NextUI and
-muOS zips contain no game data.
+The 2026-12-19 2.0 native smoke runs reached `th08-build: 2.0`, initialized Mesa
+GLES3 on llvmpipe, loaded `th08.dat`/font data and ran with audio isolation
+(`SDL_AUDIODRIVER=dummy`, invalid `PULSE_SERVER`, dummy ALSA config and `/mnt/wslg`
+masked) so no host audio is produced. English-mode runs verified the title/menu help,
+Options and KeyConfig help, Music Room titles/comments/spoiler warnings, Result Stage
+menu, translated image overlays and forced English dialogue (including the longest
+73-character line inside the 320 px dialogue box); a run with `english/` absent
+showed the original Japanese title and text fallback with no crash. The first-load
+phase is frame-gated, so it takes about 30-40 seconds even under Xvfb. The packaged
+clean NextUI and muOS zips contain no game data.
 
 ## Diagnostic environment variables (native builds)
 
@@ -203,19 +232,22 @@ normal-stage gameplay and clean exit, but had the replay/practice crash and the
 Fontconfig dependency described in the 1.0-beta notes.
 
 1.0 beta 2 was device-tested on RG35XX H / BaseOS/NextUI 1.6.0 by the user and
-reported working. For 1.0 beta 3, source review/build/ELF/native smoke checks pass;
-**new-build device testing is pending** (especially D-pad and left-stick movement).
-The muOS/Knulli packages are not device-validated. When reporting device results,
-include `th08/launch.log`, `th08/log.txt`, whether `th08-build: 1.0-beta3` appears,
-D-pad/left-stick behavior, replay/practice menu behavior, and `modern-crash.txt` if
-present.
+reported working. 1.0 beta 3 added direct SDL left-stick movement; 2.0 builds on beta
+3 and adds the optional English translation layer. Source review/build/ELF and
+audio-isolated native smoke checks pass for 2.0; **device testing of the 2.0 binary is
+pending**. The muOS/Knulli packages are not device-validated. When reporting device
+results, include `th08/launch.log`, `th08/log.txt`, whether `th08-build: 2.0` appears,
+D-pad/left-stick behavior, English dialogue/menu behavior with `english/` present,
+Japanese behavior with it removed, replay/practice menu behavior, and
+`modern-crash.txt` if present.
 
 ## Source archive and provenance
 
-The release source archive (`th08-1.0-beta3-source.tar.gz`) is `git archive` of the
-`v1.0-beta3` tag on branch `h700-port`, which retains upstream history/tag
-`v0.2.2-linux-64bit` and adds the H700 port commits. The exact source commit and
-hashes are recorded in `licenses/SOURCE.txt`, `VERSION` and `SHA256SUMS.txt` in the
-release folder. `tools/build_th08_h700_docker.sh` in the workspace wraps the same
-Ubuntu 22.04 cross-build for Docker (pass `TH08_H700_BUILD_DIR` to choose an output
-directory; it uses `-DTH08_USE_FONTCONFIG=OFF`).
+The release source archive (`th08-2.0-source.tar.gz`) is `git archive` of the `v2.0`
+tag on branch `english`, which builds on the `h700-port` commits/tag `v1.0-beta3` and
+retains upstream history/tag `v0.2.2-linux-64bit`. The source archive does not contain
+the generated `english/` tree. The exact source commit and hashes are recorded in
+`licenses/SOURCE.txt`, `VERSION` and `SHA256SUMS.txt` in the release folder.
+`tools/build_th08_h700_docker.sh` in the workspace wraps the same Ubuntu 22.04
+cross-build for Docker (pass `TH08_H700_BUILD_DIR` to choose an output directory; it
+uses `-DTH08_USE_FONTCONFIG=OFF`).

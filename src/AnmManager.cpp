@@ -2,12 +2,17 @@
 
 #include "AnmManager.hpp"
 #include "Background.hpp"
+#include "EnglishTranslation.hpp"
 #include "TextHelper.hpp"
 #include "ZunMath.hpp"
 #include "i18n.hpp"
 #include "utils.hpp"
 #include <stdarg.h>
 #include <stdio.h>
+#ifdef TH08_MODERN_LINUX
+#include <SDL.h>
+#include <SDL_image.h>
+#endif
 
 namespace th08
 {
@@ -2482,6 +2487,178 @@ AnmLoaded *AnmManager::PreloadAnm(i32 anmIdx, const char *filename)
     return g_Supervisor.subthreadCloseRequestActive ? NULL : anmLoaded;
 }
 
+#ifdef TH08_MODERN_LINUX
+namespace
+{
+SDL_Surface *DecodeAnmEmbeddedToRGBA(AnmTextureHeader *header, const u8 *data)
+{
+    if (header == NULL || data == NULL || header->format < 1 || header->format > 5)
+    {
+        return NULL;
+    }
+    u32 bytesPerPixel = g_TextureFormatBytesPerPixel[header->format];
+    Uint32 sdlFormat = SDL_PIXELFORMAT_UNKNOWN;
+    switch (header->format)
+    {
+    case 1:
+        sdlFormat = SDL_PIXELFORMAT_ARGB8888;
+        break;
+    case 2:
+        sdlFormat = SDL_PIXELFORMAT_ARGB1555;
+        break;
+    case 3:
+        sdlFormat = SDL_PIXELFORMAT_RGB565;
+        break;
+    case 4:
+        sdlFormat = SDL_PIXELFORMAT_BGR24;
+        break;
+    case 5:
+        sdlFormat = SDL_PIXELFORMAT_ARGB4444;
+        break;
+    default:
+        return NULL;
+    }
+    int width = header->width;
+    int height = header->height;
+    if (width <= 0 || height <= 0)
+    {
+        return NULL;
+    }
+    SDL_Surface *surface = SDL_CreateRGBSurfaceWithFormatFrom(
+        (void *)(data + sizeof(AnmTextureHeader)), width, height, (int)(bytesPerPixel * 8),
+        width * (int)bytesPerPixel, sdlFormat);
+    if (surface == NULL)
+    {
+        return NULL;
+    }
+    SDL_Surface *converted = SDL_ConvertSurfaceFormat(surface, SDL_PIXELFORMAT_RGBA32, 0);
+    SDL_FreeSurface(surface);
+    return converted;
+}
+
+bool TryLoadEnglishEmbeddedTexture(AnmEntry *entry, AnmRawEntry *rawEntry, AnmTextureHeader *header)
+{
+    if (entry == NULL || rawEntry == NULL || header == NULL || rawEntry->nameOffset == 0)
+    {
+        return false;
+    }
+    const char *name = (const char *)((const u8 *)rawEntry + rawEntry->nameOffset);
+    if (name == NULL || name[0] == '\0' || name[0] == '@')
+    {
+        return false;
+    }
+    u32 overrideSize = 0;
+    u8 *overrideData = FileSystem::OpenEnglishFile(name, &overrideSize);
+    if (overrideData == NULL)
+    {
+        return false;
+    }
+    SDL_Surface *base = DecodeAnmEmbeddedToRGBA(header, (const u8 *)header);
+    if (base == NULL)
+    {
+        free(overrideData);
+        return false;
+    }
+    SDL_RWops *rw = SDL_RWFromConstMem(overrideData, (int)overrideSize);
+    SDL_Surface *overrideSurface = (rw != NULL) ? IMG_Load_RW(rw, 1) : NULL;
+    free(overrideData);
+    if (overrideSurface == NULL)
+    {
+        SDL_FreeSurface(base);
+        return false;
+    }
+    SDL_Surface *overrideRGBA = SDL_ConvertSurfaceFormat(overrideSurface, SDL_PIXELFORMAT_RGBA32, 0);
+    SDL_FreeSurface(overrideSurface);
+    if (overrideRGBA == NULL)
+    {
+        SDL_FreeSurface(base);
+        return false;
+    }
+
+    // Alpha-blend the translated overlay onto the embedded original.  The
+    // original artwork (portraits, backgrounds, etc.) stays visible under
+    // transparent pixels of the translated PNG.  This is the same 2.1+
+    // overlay strategy used by the TH07 port.
+    SDL_SetSurfaceBlendMode(overrideRGBA, SDL_BLENDMODE_BLEND);
+    SDL_Rect dstRect;
+    dstRect.x = 0;
+    dstRect.y = 0;
+    dstRect.w = overrideRGBA->w;
+    dstRect.h = overrideRGBA->h;
+    SDL_BlitSurface(overrideRGBA, NULL, base, &dstRect);
+    SDL_FreeSurface(overrideRGBA);
+
+    IDirect3DSurface8 *imageSurface = NULL;
+    if (g_Supervisor.d3dDevice->CreateImageSurface((UINT)base->w, (UINT)base->h, D3DFMT_A8R8G8B8,
+                                                   &imageSurface) != D3D_OK ||
+        imageSurface == NULL)
+    {
+        SDL_FreeSurface(base);
+        return false;
+    }
+    D3DLOCKED_RECT lockedRect;
+    if (imageSurface->LockRect(&lockedRect, NULL, 0) != D3D_OK)
+    {
+        imageSurface->Release();
+        SDL_FreeSurface(base);
+        return false;
+    }
+    for (int y = 0; y < base->h; y++)
+    {
+        const u8 *src = (const u8 *)base->pixels + y * base->pitch;
+        u8 *dst = (u8 *)lockedRect.pBits + y * lockedRect.Pitch;
+        for (int x = 0; x < base->w; x++)
+        {
+            dst[x * 4 + 0] = src[x * 4 + 2];
+            dst[x * 4 + 1] = src[x * 4 + 1];
+            dst[x * 4 + 2] = src[x * 4 + 0];
+            dst[x * 4 + 3] = src[x * 4 + 3];
+        }
+    }
+    imageSurface->UnlockRect();
+
+    int width = base->w;
+    int height = base->h;
+    SDL_FreeSurface(base);
+
+    if (D3DXCreateTexture(g_Supervisor.d3dDevice, (UINT)width, (UINT)height, 1, 0,
+                          g_TextureFormatD3D8Mapping[rawEntry->format], D3DPOOL_MANAGED,
+                          &entry->texture) != D3D_OK ||
+        entry->texture == NULL)
+    {
+        imageSurface->Release();
+        return false;
+    }
+    IDirect3DSurface8 *destSurface = NULL;
+    entry->texture->GetSurfaceLevel(0, &destSurface);
+    RECT destRect;
+    destRect.left = 0;
+    destRect.top = 0;
+    destRect.right = width;
+    destRect.bottom = height;
+    RECT sourceRect;
+    sourceRect.left = 0;
+    sourceRect.top = 0;
+    sourceRect.right = width;
+    sourceRect.bottom = height;
+    HRESULT hr = D3DXLoadSurfaceFromSurface(destSurface, NULL, &destRect, imageSurface, NULL, &sourceRect,
+                                            D3DX_FILTER_NONE, 0);
+    if (destSurface != NULL)
+    {
+        destSurface->Release();
+    }
+    imageSurface->Release();
+    if (hr != D3D_OK)
+    {
+        entry->texture->Release();
+        entry->texture = NULL;
+        return false;
+    }
+    return true;
+}
+} // namespace
+#endif
+
 // FUNCTION: th08 0x465ac0
 #pragma var_order(result, startOfEntry, path, fileSize, fileData)
 i32 AnmManager::LoadExternalTextureData(AnmLoaded *anmLoaded, i32 entryNumber, i32 *sprites, i32 *scripts,
@@ -2511,7 +2688,20 @@ i32 AnmManager::LoadExternalTextureData(AnmLoaded *anmLoaded, i32 entryNumber, i
         path = (const char *)((u8 *)startOfEntry + startOfEntry->nameOffset);
         if (path[0] != '@')
         {
-            fileData = FileSystem::OpenFile(path, &fileSize, TRUE);
+            fileData = NULL;
+            fileSize = 0;
+#ifdef TH08_MODERN_LINUX
+            u32 overrideSize = 0;
+            fileData = FileSystem::OpenEnglishFile(path, &overrideSize);
+            if (fileData != NULL)
+            {
+                fileSize = (i32)overrideSize;
+            }
+#endif
+            if (fileData == NULL)
+            {
+                fileData = FileSystem::OpenFile(path, &fileSize, TRUE);
+            }
             if (fileData == NULL)
             {
                 g_GameErrorContext.Fatal(TH_ERR_ANMMANAGER_EXTERNAL_TEXTURE_LOAD_FAILED, path);
@@ -2622,8 +2812,15 @@ int AnmManager::LoadTextureData(AnmLoaded *anmLoaded, i32 entryNumber, i32 curre
     }
     else
     {
-        if (this->CreateTextureFromAnm(&anmLoaded->textures[entryNumber].texture,
-                                       (AnmTextureHeader *)(((u8 *)startOfEntry) + startOfEntry->textureOffset),
+        AnmTextureHeader *textureHeader =
+            (AnmTextureHeader *)(((u8 *)startOfEntry) + startOfEntry->textureOffset);
+        bool usedEnglishOverride = false;
+#ifdef TH08_MODERN_LINUX
+        usedEnglishOverride = TryLoadEnglishEmbeddedTexture(
+            &anmLoaded->textures[entryNumber], startOfEntry, textureHeader);
+#endif
+        if (!usedEnglishOverride &&
+            this->CreateTextureFromAnm(&anmLoaded->textures[entryNumber].texture, textureHeader,
                                        startOfEntry->format) != ZUN_SUCCESS)
         {
             g_GameErrorContext.Fatal(TH_ERR_ANMMANAGER_TEXTURE_CORRUPTED);
@@ -2765,17 +2962,80 @@ void AnmManager::DrawTextInner(IDirect3DTexture8 *outTexture, i32 x, i32 y, i32 
     }
 }
 
+static i32 GetTextSlotWidth(AnmVm *vm)
+{
+    f32 width = vm->loadedSprite->widthPx * vm->loadedSprite->scaleFactor.x;
+    return (i32)(width + 0.5f);
+}
+
+static i32 GetTextSlotHeight(AnmVm *vm)
+{
+    f32 height = vm->loadedSprite->heightPx * vm->loadedSprite->scaleFactor.y;
+    return (i32)(height + 0.5f);
+}
+
+static bool DrawEnglishTextIfActive(AnmVm *vm, COLORREF textColor, COLORREF shadowColor, const char *buf,
+                                    i32 fontWidth, i32 align, f32 horizontalScale)
+{
+    if (!EnglishTranslation::IsActive())
+    {
+        return false;
+    }
+    return TextHelper::RenderEnglishTextToTexture(
+        vm->loadedSprite->texture, (i32)vm->loadedSprite->startPixelInclusive.x,
+        (i32)vm->loadedSprite->startPixelInclusive.y, GetTextSlotWidth(vm), GetTextSlotHeight(vm), vm->fontHeight,
+        fontWidth, textColor, shadowColor, buf, align, horizontalScale);
+}
+
 #pragma var_order(buf, fontWidth)
 void AnmManager::DrawTextLeft(AnmVm *vm, COLORREF textColor, COLORREF shadowColor, const char *fmt, ...)
 {
-    char buf[128];
+    char buf[1024];
     int fontWidth = vm->fontWidth;
 
     va_list args;
 
     va_start(args, fmt);
-    vsprintf(buf, fmt, args);
+    vsnprintf(buf, sizeof(buf), fmt, args);
     va_end(args);
+    buf[sizeof(buf) - 1] = '\0';
+
+    if (DrawEnglishTextIfActive(vm, textColor, shadowColor, buf, fontWidth, 0, 1.0f))
+    {
+        vm->visible = true;
+        return;
+    }
+
+    this->DrawTextInner(vm->loadedSprite->texture, vm->loadedSprite->startPixelInclusive.x,
+                        vm->loadedSprite->startPixelInclusive.y, vm->loadedSprite->width, vm->loadedSprite->height,
+                        fontWidth, vm->fontHeight, textColor, shadowColor, buf, vm->loadedSprite->scaleFactor.x,
+                        vm->loadedSprite->scaleFactor.y);
+
+    vm->visible = true;
+}
+
+#pragma var_order(buf, fontWidth)
+void AnmManager::DrawDialogueText(AnmVm *vm, COLORREF textColor, COLORREF shadowColor, const char *fmt, ...)
+{
+    char buf[1024];
+    int fontWidth = vm->fontWidth;
+    // TH08's dialogue lines use 320x17 sprites.  Compress English dialogue
+    // glyphs horizontally (the same 0.72 factor used by the TH07 port) and
+    // auto-fit within the slot; the Japanese path remains unchanged.
+    static const f32 kDialogueHorizontalScale = 0.72f;
+
+    va_list args;
+
+    va_start(args, fmt);
+    vsnprintf(buf, sizeof(buf), fmt, args);
+    va_end(args);
+    buf[sizeof(buf) - 1] = '\0';
+
+    if (DrawEnglishTextIfActive(vm, textColor, shadowColor, buf, fontWidth, 0, kDialogueHorizontalScale))
+    {
+        vm->visible = true;
+        return;
+    }
 
     this->DrawTextInner(vm->loadedSprite->texture, vm->loadedSprite->startPixelInclusive.x,
                         vm->loadedSprite->startPixelInclusive.y, vm->loadedSprite->width, vm->loadedSprite->height,
@@ -2789,15 +3049,22 @@ void AnmManager::DrawTextLeft(AnmVm *vm, COLORREF textColor, COLORREF shadowColo
 #pragma var_order(buf, fontWidth)
 void AnmManager::DrawTextRight(AnmVm *vm, COLORREF textColor, COLORREF shadowColor, const char *fmt, ...)
 {
-    char buf[128];
+    char buf[1024];
     int x;
     int fontWidth = vm->fontWidth <= 0 ? 15 : vm->fontWidth;
 
     va_list args;
 
     va_start(args, fmt);
-    vsprintf(buf, fmt, args);
+    vsnprintf(buf, sizeof(buf), fmt, args);
     va_end(args);
+    buf[sizeof(buf) - 1] = '\0';
+
+    if (DrawEnglishTextIfActive(vm, textColor, shadowColor, buf, fontWidth, 2, 1.0f))
+    {
+        vm->visible = true;
+        return;
+    }
 
     x = vm->loadedSprite->startPixelInclusive.x + vm->loadedSprite->widthPx * vm->loadedSprite->scaleFactor.x -
         (f32)strlen(buf) * fontWidth * vm->loadedSprite->scaleFactor.x / 2.0f;
@@ -2812,15 +3079,22 @@ void AnmManager::DrawTextRight(AnmVm *vm, COLORREF textColor, COLORREF shadowCol
 #pragma var_order(buf, fontWidth)
 void AnmManager::DrawTextCentered(AnmVm *vm, COLORREF textColor, COLORREF shadowColor, const char *fmt, ...)
 {
-    char buf[72];
+    char buf[1024];
     int x;
     int fontWidth = vm->fontWidth <= 0 ? 15 : vm->fontWidth;
 
     va_list args;
 
     va_start(args, fmt);
-    vsprintf(buf, fmt, args);
+    vsnprintf(buf, sizeof(buf), fmt, args);
     va_end(args);
+    buf[sizeof(buf) - 1] = '\0';
+
+    if (DrawEnglishTextIfActive(vm, textColor, shadowColor, buf, fontWidth, 1, 1.0f))
+    {
+        vm->visible = true;
+        return;
+    }
 
     x = vm->loadedSprite->startPixelInclusive.x + vm->loadedSprite->widthPx * vm->loadedSprite->scaleFactor.x / 2.0f -
         (f32)strlen(buf) * fontWidth * vm->loadedSprite->scaleFactor.x / 4.0f;

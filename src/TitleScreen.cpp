@@ -1,6 +1,7 @@
 #include "th_pch.h"
 
 #include "AsciiManager.hpp"
+#include "EnglishTranslation.hpp"
 #include "GameManager.hpp"
 #include "ResultScreen.hpp"
 #include "ScoreDat.hpp"
@@ -431,7 +432,8 @@ ChainCallbackResult TitleScreen::OnUpdateStartMenu()
         if (this->stateTimer2 < ARRAY_SIZE(g_StartMenuHelpText))
         {
             g_AnmManager->DrawTextCentered(&this->helpTextVms[this->stateTimer2], 0xfff0e0, 0x300000,
-                                           g_StartMenuHelpText[this->stateTimer2]);
+                                           EnglishTranslation::Indexed("help.menu.", this->stateTimer2,
+                                                                       g_StartMenuHelpText[this->stateTimer2]));
             this->stateTimer2++;
 
             return CHAIN_CALLBACK_RESULT_CONTINUE;
@@ -734,7 +736,8 @@ ChainCallbackResult TitleScreen::OnUpdateOptions()
 
         for (i = 0; i < ARRAY_SIZE(g_OptionsHelpText); i++)
         {
-            g_AnmManager->DrawTextCentered(&this->helpTextVms[i], 0xfff0e0, 0x300000, g_OptionsHelpText[i]);
+            g_AnmManager->DrawTextCentered(&this->helpTextVms[i], 0xfff0e0, 0x300000,
+                                           EnglishTranslation::Indexed("help.options.", i, g_OptionsHelpText[i]));
         }
     case TitleCurrentScreenState_Ready:
         if (this->MoveCursorVertical(10) != 0)
@@ -1275,7 +1278,8 @@ ChainCallbackResult TitleScreen::OnUpdateKeyConfig()
 
         for (i = 0; i < ARRAY_SIZE(g_KeyConfigHelpText); i++)
         {
-            g_AnmManager->DrawTextCentered(&this->helpTextVms[i], 0xfff0e0, 0x300000, g_KeyConfigHelpText[i]);
+            g_AnmManager->DrawTextCentered(&this->helpTextVms[i], 0xfff0e0, 0x300000,
+                                           EnglishTranslation::Indexed("help.keyconfig.", i, g_KeyConfigHelpText[i]));
         }
 
     case TitleCurrentScreenState_Ready:
@@ -2114,7 +2118,8 @@ ChainCallbackResult TitleScreen::OnUpdateSpellStageSelect()
             this->spellCardNameVms[0].color1.r = 255;
             this->spellCardNameVms[0].color1.g = 255;
             this->spellCardNameVms[0].color1.b = 255;
-            g_AnmManager->DrawTextLeft(&this->spellCardNameVms[0], COLOR_TEXT_WHITE, 0, TH_TITLE_SPELL_STAGE_INFO);
+            g_AnmManager->DrawTextLeft(&this->spellCardNameVms[0], COLOR_TEXT_WHITE, 0,
+                                       EnglishTranslation::Text("spellpractice.stage_info", TH_TITLE_SPELL_STAGE_INFO));
 
             this->resultTextAnm->InitializeAndSetSprite(&this->spellCardNameVms[1], 3);
             this->spellCardNameVms[1].pos = Float3(0, 0, 0);
@@ -2126,7 +2131,7 @@ ChainCallbackResult TitleScreen::OnUpdateSpellStageSelect()
             this->spellCardNameVms[1].color1.g = 255;
             this->spellCardNameVms[1].color1.b = 255;
             g_AnmManager->DrawTextLeft(&this->spellCardNameVms[1], COLOR_TEXT_WHITE, 0,
-                                       TH_TITLE_SPELL_CAPTURE_PERCENTAGE);
+                                       EnglishTranslation::Text("spellpractice.capture_percentage", TH_TITLE_SPELL_CAPTURE_PERCENTAGE));
 
             /* ZUN bug: possible copy paste mistake? */
             this->titleAnm->InitializeAndSetSprite(&this->spellCardNameVms[2], 144);
@@ -2325,18 +2330,18 @@ ChainCallbackResult TitleScreen::OnUpdateSpellCardSelect()
                         !g_GameManager.IsLastWordSpellCardAttempted(spellCardNumber))
                     {
                         g_AnmManager->DrawTextLeft(&this->spellCardNameVms[i], COLOR_TEXT_WHITE, 0,
-                                                   TH_TITLE_SPELLCARD_NOT_UNLOCKED);
+                                                   EnglishTranslation::Text("spellpractice.card_not_unlocked", TH_TITLE_SPELLCARD_NOT_UNLOCKED));
                     }
                     else
                     {
                         g_AnmManager->DrawTextLeft(&this->spellCardNameVms[i], COLOR_TEXT_WHITE, 0,
-                                                   TH_TITLE_SPELLCARD_AVAILABLE);
+                                                   EnglishTranslation::Text("spellpractice.card_available", TH_TITLE_SPELLCARD_AVAILABLE));
                     }
                 }
                 else
                 {
                     g_AnmManager->DrawTextLeft(&this->spellCardNameVms[i], COLOR_TEXT_WHITE, 0,
-                                               g_GameManager.catkData[spellCardNumber].spellName);
+                                               EnglishTranslation::SpellName(spellCardNumber, g_GameManager.catkData[spellCardNumber].spellName));
                 }
 
                 this->spellCardNameVms[i].color1.a = 255;
@@ -2352,7 +2357,8 @@ ChainCallbackResult TitleScreen::OnUpdateSpellCardSelect()
             this->spellCardNameVms[i].fontWidth = 15;
             this->spellCardNameVms[i].fontHeight = 15;
 
-            g_AnmManager->DrawTextLeft(&this->spellCardNameVms[i], COLOR_TEXT_WHITE, 0, TH_TITLE_SPELL_CARD_INFO);
+            g_AnmManager->DrawTextLeft(&this->spellCardNameVms[i], COLOR_TEXT_WHITE, 0,
+                                       EnglishTranslation::Text("spellpractice.card_info", TH_TITLE_SPELL_CARD_INFO));
 
             this->spellCardNameVms[i].color1.a = 255;
             this->spellCardNameVms[i].color1.r = 255;
@@ -2466,7 +2472,7 @@ ChainCallbackResult TitleScreen::OnUpdateSpellCardSelect()
                 if (g_GameManager.HasSpellCardBeenEncountered(spellCardNumber2, SHOT_ALL))
                 {
                     g_AnmManager->DrawTextLeft(&this->spellCardNameVms[i2], COLOR_TEXT_WHITE, 0,
-                                               g_GameManager.catkData[spellCardNumber2].spellName);
+                                               EnglishTranslation::SpellName(spellCardNumber2, g_GameManager.catkData[spellCardNumber2].spellName));
                 }
                 else
                 {
@@ -2474,12 +2480,12 @@ ChainCallbackResult TitleScreen::OnUpdateSpellCardSelect()
                         !g_GameManager.IsLastWordSpellCardAttempted(spellCardNumber2))
                     {
                         g_AnmManager->DrawTextLeft(&this->spellCardNameVms[i2], COLOR_TEXT_WHITE, 0,
-                                                   TH_TITLE_SPELLCARD_NOT_UNLOCKED);
+                                                   EnglishTranslation::Text("spellpractice.card_not_unlocked", TH_TITLE_SPELLCARD_NOT_UNLOCKED));
                     }
                     else
                     {
                         g_AnmManager->DrawTextLeft(&this->spellCardNameVms[i2], COLOR_TEXT_WHITE, 0,
-                                                   TH_TITLE_SPELLCARD_AVAILABLE);
+                                                   EnglishTranslation::Text("spellpractice.card_available", TH_TITLE_SPELLCARD_AVAILABLE));
                     }
                 }
 
@@ -3476,7 +3482,9 @@ ChainCallbackResult TitleScreen::OnUpdateReplayMenu()
             this->spellCardNameVms[0].fontHeight = 15;
 
             g_AnmManager->DrawTextLeft(&this->spellCardNameVms[0], COLOR_TEXT_WHITE, 0,
-                                       this->replays[this->selectedReplay].spellcardName);
+                                       EnglishTranslation::SpellName(
+                                           this->replays[this->selectedReplay].spellcardNumber,
+                                           this->replays[this->selectedReplay].spellcardName));
 
             this->spellCardNameVms[0].color1.a = 255;
             this->spellCardNameVms[0].color1.r = 255;

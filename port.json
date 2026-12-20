@@ -7,13 +7,13 @@
   ],
   "items_opt": [],
   "attr": {
-    "title": "Touhou 8: Imperishable Night 1.0 beta 3 (NextUI)",
+    "title": "Touhou 8: Imperishable Night 2.0 English (NextUI)",
     "porter": [
       "bearpunk"
     ],
-    "desc": "Touhou 8: Imperishable Night (Japanese v1.00d), native aarch64 SDL2/OpenGL ES 3 port for Anbernic H700 on NextUI/BaseOS. Synced with upstream N0zoM1z0/th08 v0.2.2-linux-64bit fixes; includes the replay/practice crash fix, cached fonts/glyphs, D-pad and left-stick movement, correct controller mapping and a clean NextUI package. Uses NextUI's own mali SDL2. Requires your own Japanese v1.00d th08.dat and thbgm.dat.",
+    "desc": "Touhou 8: Imperishable Night (Japanese v1.00d) with an optional native Touhou Patch Center English translation layer, native aarch64 SDL2/OpenGL ES 3 port for Anbernic H700 on NextUI/BaseOS. 2.0 builds on the 1.0 beta 3 port and adds pre-generated English dialogue/endings/Music Room/spell-card/UI tables and translated images in english/ (no thcrap runtime; delete english/ to play in Japanese). Synced with upstream N0zoM1z0/th08 v0.2.2-linux-64bit fixes; includes the replay/practice crash fix, cached fonts/glyphs, D-pad and left-stick movement and a clean NextUI package. Uses NextUI's own mali SDL2. Requires your own Japanese v1.00d th08.dat and thbgm.dat.",
     "desc_md": null,
-    "inst": "NextUI/BaseOS only. This package intentionally does NOT include libSDL2; NextUI supplies its own SDL2 2.28.5 with the mali video driver. Do not add libSDL2-2.0.so.0 to libs.aarch64. Copy your Japanese Touhou 8 v1.00d th08.dat and thbgm.dat into /roms/ports/th08/ (NextUI: Roms/Ports (PORTS)/.ports/th08/). Noto Sans JP is included in th08/fonts/; optional fonts/msgothic.ttc takes priority. D-pad and left analog stick move; Start/Back pause; Menu (Guide)+Start exits cleanly and saves th08.cfg. No Fontconfig runtime library is required.",
+    "inst": "NextUI/BaseOS only. This package intentionally does NOT include libSDL2; NextUI supplies its own SDL2 2.28.5 with the mali video driver. Do not add libSDL2-2.0.so.0 to libs.aarch64. Copy your Japanese Touhou 8 v1.00d th08.dat and thbgm.dat into /roms/ports/th08/ (NextUI: Roms/Ports (PORTS)/.ports/th08/). The bundled english/ folder enables the English translation; delete or rename it to restore Japanese. Noto Sans JP is included in th08/fonts/; optional fonts/msgothic.ttc takes priority. D-pad and left analog stick move; Start/Back pause; Menu (Guide)+Start exits cleanly and saves th08.cfg. No Fontconfig runtime library is required.",
     "inst_md": null,
     "genres": [
       "arcade",

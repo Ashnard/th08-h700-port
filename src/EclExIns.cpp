@@ -1,5 +1,7 @@
 #include "th_pch.h"
 
+#include "EnglishTranslation.hpp"
+
 #include "AsciiManager.hpp"
 #include "EclManager.hpp"
 #include "EclOperands.hpp"
@@ -794,7 +796,7 @@ void __fastcall PublishCurrentSpellCardNumber(Enemy *enemy, EclExInstruction *in
 void __fastcall EclExIns::MokouResurrection(Enemy *enemy, EclExInstruction *instruction)
 {
     g_Spellcard.CutInEnemyNoPortrait(
-        "\x81\x75\x83\x8a\x83\x55\x83\x8c\x83\x4e\x83\x56\x83\x87\x83\x93\x81\x76",
+        EnglishTranslation::Text("bomb.resurrection", "\x81\x75\x83\x8a\x83\x55\x83\x8c\x83\x4e\x83\x56\x83\x87\x83\x93\x81\x76"),
 #ifdef TH08_PORTABLE_NATIVE_LAYOUT
         0);
 #else

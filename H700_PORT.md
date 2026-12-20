@@ -1,9 +1,12 @@
 # H700 handheld port (Touhou 8: Imperishable Night)
 
-This branch (`h700-port`) adds an Anbernic H700 / RG35XX H handheld port to the
-upstream [N0zoM1z0/th08](https://github.com/N0zoM1z0/th08) native 64-bit Linux port.
-The current release is **1.0 beta 3**, based on upstream tag `v0.2.2-linux-64bit`
-(`18137770b586835af4c5d4fcc7f51497b240e51c`).
+This branch (`english`) adds an Anbernic H700 / RG35XX H handheld port to the
+upstream [N0zoM1z0/th08](https://github.com/N0zoM1z0/th08) native 64-bit Linux port,
+plus an optional native Touhou Patch Center English translation layer. The current
+release is **2.0**, based on the Japanese 1.0 beta 3 port (`h700-port`, tag
+`v1.0-beta3`) and upstream tag `v0.2.2-linux-64bit`
+(`18137770b586835af4c5d4fcc7f51497b240e51c`). See [ENGLISH.md](ENGLISH.md) for the
+translation layer.
 
 The upstream reconstruction itself is unchanged. The H700-specific renderer, input,
 font handling, packaging sources and fixes live in this branch; see
@@ -53,6 +56,16 @@ font handling, packaging sources and fixes live in this branch; see
   keeps gptokeyb2's force-kill hotkey on L3. Clean/test packages include metadata
   and `screenshot.jpg` both at root and inside `th08/` so NextUI's `.ports/` layout
   and artwork scan both work.
+- **Optional native English translation layer (2.0).** When an `english/` directory
+  is present next to the binary, `FileSystem::OpenFile` / `OpenEnglishFile` override
+  the matching archive resources (dialogue, endings, Music Room comments and images),
+  `AnmManager::LoadTextureData` alpha-blends translated image overlays onto embedded
+  ANM textures, and `EnglishTranslation` serves generated `ui.dat`, `spells.dat` and
+  `spellcomments.dat` tables for UI, bombs, spell names/owners/comments and results.
+  Dialogue/UI text is rendered with bundled Noto at 26 px via SDL_ttf, with 0.72
+  horizontal compression and auto-fit for dialogue; the Japanese GDI path is used
+  when `english/` is absent. No thcrap runtime is required. Deleting `english/`
+  restores the Japanese 1.0 beta 3 behavior without a rebuild.
 - **Upstream v0.2.2 sync.** All fixes through upstream tag `v0.2.2-linux-64bit` are
   included (ECL subroutine whole-context copy, runtime-sized resets/ECL position
   reads, LastWord replay label, retail state-ownership sync, literal/evidence
@@ -60,8 +73,17 @@ font handling, packaging sources and fixes live in this branch; see
   `TitleScreen` optimization are H700 package choices; the default upstream build
   options remain available.
 
-## Changes in 1.0 beta 3 and beta 2
+## Changes in 2.0, 1.0 beta 3 and beta 2
 
+- **English translation layer (2.0).** Optional pre-generated THPatch `lang_en`
+  override tree for 32 dialogue files, 12 endings, Music Room comments, 222 spell
+  cards (names, owners, two-line comments), menus/options/key-config/bombs/results and
+  49 translated images; see [ENGLISH.md](ENGLISH.md). Score/replay `Catk` records
+  keep the decrypted Japanese names and English names are applied at display time.
+- **Dialogue/UI buffer and width fixes.** `Gui::RunMsg` and ending text buffers are
+  enlarged and bounded for English lines; translated ANM textures use alpha-overlay
+  blending so original characters and background artwork remain visible, and
+  dialogue text uses 0.72 horizontal compression plus auto-fit to the 320 px box.
 - **Left analog stick moves alongside the D-pad (beta 3).** `th08.ini` keeps
   `up`/`down`/`left`/`right` and `left_analog = arrow_keys`; the direct SDL path now
   also reads `SDL_CONTROLLER_AXIS_LEFTX`/`LEFTY` (8000 deadzone) and ORs each
@@ -93,8 +115,9 @@ Supply your own Japanese Touhou 8 v1.00d files in the game directory:
 
 Do not copy the original `th08.exe`; it is not needed at runtime. The clean packages
 include `fonts/NotoSansJP-Regular.ttf` and its OFL licence. A `fonts/msgothic.ttc` file
-is optional and takes priority when present. The game creates `th08.cfg`, `score.dat`,
-`backup/`, `replay/` and logs as needed.
+is optional and takes priority when present. An optional `english/` folder enables the
+English translation; delete or rename it to play in Japanese. The game creates
+`th08.cfg`, `score.dat`, `backup/`, `replay/` and logs as needed.
 
 ## Controls
 
@@ -124,9 +147,13 @@ when the controller is visible to SDL. Physical keyboard `F12+Esc` is also handl
 - muOS/Knulli packages use the bundled KMSDRM/Wayland SDL2 stack and are not
   device-validated. NextUI/BaseOS 1.0 beta 2 was device-tested on an RG35XX H
   (BaseOS/NextUI 1.6.0) and reported working by the user.
-- **Device validation of the new 1.0 beta 3 binary is pending.** Beta 3 adds direct
-  SDL left-stick movement to the 1.0 beta 2 build; the replay/practice fix, Fontconfig
-  removal, GL state restore and upstream v0.2.2 sync remain included.
+- **Device validation of the new 2.0 English build is pending.** 1.0 beta 2 was
+  device-tested on an RG35XX H (BaseOS/NextUI 1.6.0) and reported working. 2.0 is
+  based on 1.0 beta 3 (direct SDL left-stick movement added to beta 2) and adds the
+  optional English layer; native audio-isolated Xvfb/Mesa GLES checks verified the
+  English title/menu/options/key-config/Music Room/result screens, translated
+  dialogue (including the longest 73-character line inside the 320 px box), image
+  overlays and the Japanese fallback when `english/` is absent.
 
 ## Performance notes and historical experiments
 
@@ -152,5 +179,10 @@ when the controller is visible to SDL. Physical keyboard `F12+Esc` is also handl
   [N0zoM1z0/th08](https://github.com/N0zoM1z0/th08), MIT licence (KSS / N0zoM1z0 and
   contributors). See `LICENSE`.
 - H700 GLES3 renderer and port changes: this branch, MIT.
+- TH08 English translation and translated images: Touhou Patch Center
+  `thpatch/lang_en` contributors, Creative Commons Attribution-ShareAlike 4.0
+  International (CC BY-SA 4.0). See [ENGLISH.md](ENGLISH.md) and, in release
+  packages, `licenses/TH08-English-NOTICE.txt` and
+  `licenses/TH08-English-CC-BY-SA-4.0.txt`.
 - Noto Sans JP Regular: SIL OFL 1.1.
 - No game data or MS Gothic is redistributed in the clean packages.

@@ -1,11 +1,14 @@
 # 東方永夜抄 ～ Imperishable Night
 
 
-> **H700 handheld port (branch `h700-port`, release 1.0 beta 3):** this branch adds
-> the native GLES3 H700 renderer, cached fonts/input, D-pad plus left-stick movement,
-> packaging sources and the replay/practice crash fix on top of upstream tag
+> **H700 handheld port (branch `english`, release 2.0):** this branch builds on the
+> `h700-port` 1.0 beta 3 port and adds an optional native Touhou Patch Center English
+> translation layer (`english/` override tree, no thcrap runtime) alongside the native
+> GLES3 H700 renderer, cached fonts/input, D-pad plus left-stick movement, packaging
+> sources and the replay/practice crash fix on top of upstream tag
 > `v0.2.2-linux-64bit`. See
-> [H700_PORT.md](H700_PORT.md) and [BUILDING.md](BUILDING.md) for the H700 port and
+> [ENGLISH.md](ENGLISH.md), [H700_PORT.md](H700_PORT.md) and
+> [BUILDING.md](BUILDING.md) for the H700 port, English translation and
 > build/package instructions. The reconstruction documentation below is upstream's.
 
 Agent workflow: follow the highest-priority requirements in [AGENTS.md](AGENTS.md). Use affected exact checks and searchable Markdown knowledge; ordinary notes do not require full CI or replay.

@@ -511,6 +511,7 @@ void FillKeyboard(BYTE *state, bool directInput)
 } // namespace
 
 extern "C" SDL_Window *th08_linux_get_window() { return g_window; }
+extern "C" const char *th08_linux_resolve_japanese_font(void) { return ResolveJapaneseFont(); }
 
 extern "C" {
 HANDLE CreateFileA(LPCSTR path, DWORD access, DWORD, LPVOID, DWORD disposition, DWORD, HANDLE)

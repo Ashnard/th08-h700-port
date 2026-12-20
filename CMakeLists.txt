@@ -54,6 +54,7 @@ set(TH08_GAME_SOURCES
     src/EclRun.cpp
     src/EffectManager.cpp
     src/Ending.cpp
+    src/EnglishTranslation.cpp
     src/EnemyManager.cpp
     src/EnemyManagerUpdate.cpp
     src/EnemyTimeline.cpp

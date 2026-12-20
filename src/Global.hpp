@@ -220,6 +220,7 @@ LPBYTE Decrypt(LPBYTE inData, i32 size, u8 xorValue, u8 xorValueInc, i32 chunkSi
 LPBYTE TryDecryptFromTable(LPBYTE inData, LPINT fileSize, i32 size);
 LPBYTE Encrypt(LPBYTE inData, i32 size, u8 xorValue, u8 xorValueInc, i32 chunkSize, i32 maxBytes);
 LPBYTE OpenFile(LPCSTR path, i32 *fileSize, BOOL isExternalResource);
+LPBYTE OpenEnglishFile(LPCSTR path, u32 *fileSize);
 BOOL CheckIfFileAlreadyExists(LPCSTR path);
 int WriteDataToFile(LPCSTR path, LPVOID data, size_t size);
 }; // namespace FileSystem

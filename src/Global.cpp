@@ -12,6 +12,8 @@
 #include <limits.h>
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 namespace th08
 {
@@ -996,6 +998,140 @@ LPBYTE FileSystem::Encrypt(LPBYTE inData, i32 size, u8 xorValue, u8 xorValueInc,
     return out;
 }
 
+#ifdef TH08_MODERN_PORT
+namespace
+{
+bool HasEnglishParentTraversal(const char *path)
+{
+    if (path == NULL)
+    {
+        return true;
+    }
+    const char *p = path;
+    while (*p != '\0')
+    {
+        while (*p == '/' || *p == '\\')
+        {
+            p++;
+        }
+        const char *start = p;
+        while (*p != '\0' && *p != '/' && *p != '\\')
+        {
+            p++;
+        }
+        if (p - start == 2 && start[0] == '.' && start[1] == '.')
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+u8 *ReadEnglishOverride(const char *path, u32 *outSize)
+{
+    FILE *file = fopen(path, "rb");
+    if (file == NULL)
+    {
+        return NULL;
+    }
+    if (fseek(file, 0, SEEK_END) != 0)
+    {
+        fclose(file);
+        return NULL;
+    }
+    long size = ftell(file);
+    if (size < 0)
+    {
+        fclose(file);
+        return NULL;
+    }
+    if (fseek(file, 0, SEEK_SET) != 0)
+    {
+        fclose(file);
+        return NULL;
+    }
+    u32 fileSize = (u32)size;
+    u8 *buffer = (u8 *)malloc(fileSize != 0 ? fileSize : 1);
+    if (buffer == NULL)
+    {
+        fclose(file);
+        return NULL;
+    }
+    if (fileSize != 0 && fread(buffer, 1, fileSize, file) != fileSize)
+    {
+        free(buffer);
+        fclose(file);
+        return NULL;
+    }
+    fclose(file);
+    if (outSize != NULL)
+    {
+        *outSize = fileSize;
+    }
+    return buffer;
+}
+} // namespace
+
+LPBYTE FileSystem::OpenEnglishFile(LPCSTR path, u32 *fileSize)
+{
+    if (path == NULL || path[0] == '\0' || HasEnglishParentTraversal(path))
+    {
+        return NULL;
+    }
+    const char *relative = path;
+    while (*relative == '/' || *relative == '\\')
+    {
+        relative++;
+    }
+    if (*relative == '\0')
+    {
+        return NULL;
+    }
+
+    char normalized[512];
+    size_t length = strlen(relative);
+    if (length >= sizeof(normalized))
+    {
+        return NULL;
+    }
+    for (size_t i = 0; i < length; i++)
+    {
+        normalized[i] = (relative[i] == '\\') ? '/' : relative[i];
+    }
+    normalized[length] = '\0';
+
+    char candidate[560];
+    int written = snprintf(candidate, sizeof(candidate), "english/%s", normalized);
+    if (written > 0 && written < (int)sizeof(candidate))
+    {
+        u8 *buffer = ReadEnglishOverride(candidate, fileSize);
+        if (buffer != NULL)
+        {
+            return buffer;
+        }
+    }
+
+    // Also accept a basename-only file for resources requested with a path.
+    const char *base = normalized;
+    for (const char *p = normalized; *p != '\0'; p++)
+    {
+        if (*p == '/')
+        {
+            base = p + 1;
+        }
+    }
+    if (base != normalized && base[0] != '\0')
+    {
+        written = snprintf(candidate, sizeof(candidate), "english/%s", base);
+        if (written > 0 && written < (int)sizeof(candidate))
+        {
+            return ReadEnglishOverride(candidate, fileSize);
+        }
+    }
+    return NULL;
+}
+#endif
+
 #pragma var_order(unused, entryname, size, data, handle)
 LPBYTE FileSystem::OpenFile(LPCSTR path, i32 *fileSize, BOOL isExternalResource)
 {
@@ -1010,6 +1146,23 @@ LPBYTE FileSystem::OpenFile(LPCSTR path, i32 *fileSize, BOOL isExternalResource)
 #endif
 
     g_Supervisor.EnterCriticalSectionWrapper(2);
+
+#ifdef TH08_MODERN_PORT
+    if (!isExternalResource)
+    {
+        u32 overrideSize = 0;
+        LPBYTE overrideData = OpenEnglishFile(path, &overrideSize);
+        if (overrideData != NULL)
+        {
+            if (fileSize != NULL)
+            {
+                *fileSize = (i32)overrideSize;
+            }
+            g_Supervisor.LeaveCriticalSectionWrapper(2);
+            return overrideData;
+        }
+    }
+#endif
 
     if (!isExternalResource)
     {

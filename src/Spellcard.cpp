@@ -1,5 +1,7 @@
 #include "th_pch.h"
 
+#include "EnglishTranslation.hpp"
+
 #include "ScoreDat.hpp"
 #include "Background.hpp"
 #include "BulletManager.hpp"
@@ -740,7 +742,7 @@ void Spellcard::StartSpell(i32 spellCardNumber, const u8 *encodedName, i32 enemy
     {
         this->spellName[i] = encodedName[i] ^ 0xAA;
     }
-    this->CutInEnemy(enemyFace, this->spellName, 0);
+    this->CutInEnemy(enemyFace, EnglishTranslation::SpellName(spellCardNumber, this->spellName), 0);
     g_BulletManager.ClearBulletsForTransition();
     g_Background.StartSpellBackground();
     for (i = 0; (i32)i < g_Background.spellVmCount; i++)

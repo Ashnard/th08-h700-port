@@ -2,6 +2,7 @@
 
 #include "AsciiManager.hpp"
 #include "Config.hpp"
+#include "EnglishTranslation.hpp"
 #include "GameManager.hpp"
 #include "ResultScreen.hpp"
 #include "ScreenEffect.hpp"
@@ -125,7 +126,7 @@ const char *ResultScreen::GetStageName(i32 stage)
 
 const char *ResultScreen::GetCharacterName(i32 character)
 {
-    return g_CharacterList[character];
+    return EnglishTranslation::Character(character, g_CharacterList[character]);
 }
 
 #pragma var_order(i, characterSlot, scoreData, encryptedData, currentOffset, currentCharacter, character, clrd, catk,  \
@@ -1245,18 +1246,19 @@ i32 ResultScreen::HandleSpellCardScreen()
             if (g_GameManager.catkData[spellCardNumber].inGameHistory.attempts[SHOT_ALL] == 0)
             {
                 g_AnmManager->DrawTextLeft(&this->textVms[i % 10], COLOR_TEXT_WHITE, 0,
-                                           TH_RESULT_SPELLCARD_NOT_UNLOCKED);
+                                           EnglishTranslation::Text("result.spell_unknown", TH_RESULT_SPELLCARD_NOT_UNLOCKED));
             }
             else
             {
                 g_AnmManager->DrawTextLeft(&this->textVms[i % 10], COLOR_TEXT_WHITE, 0,
-                                           g_GameManager.catkData[spellCardNumber].spellName);
+                                           EnglishTranslation::SpellName(spellCardNumber, g_GameManager.catkData[spellCardNumber].spellName));
             }
 
             this->textVms[i % 10].color1.a = 255;
         }
 
-        g_AnmManager->DrawTextLeft(&this->textVms[10], COLOR_TEXT_WHITE, 0, TH_RESULT_SPELLCARD_NAME,
+        g_AnmManager->DrawTextLeft(&this->textVms[10], COLOR_TEXT_WHITE, 0,
+                                   EnglishTranslation::Text("result.spell_name", TH_RESULT_SPELLCARD_NAME),
                                    this->capturedSpellCards[this->selectedSpellcardDifficulty][this->shotTypeCursor],
                                    spellCardCount);
 
@@ -1339,7 +1341,8 @@ i32 ResultScreen::HandleResultKeyboard()
         }
 
         g_AnmManager->DrawTextCentered(&this->textVms[0], COLOR_TEXT_WHITE, 0,
-                                       g_CharacterList[this->selectedHighScoreCharacter]);
+                                       EnglishTranslation::Character(this->selectedHighScoreCharacter,
+                                                                      g_CharacterList[this->selectedHighScoreCharacter]));
 
         this->textVms[0].color1.a = 255;
 
@@ -2027,8 +2030,9 @@ i32 ResultScreen::HandleOtherStatsScreen()
 
             g_Supervisor.UpdatePlayTime();
 
-            g_AnmManager->DrawTextLeft(vm, COLOR_TEXT_WHITE, 0, TH_RESULT_TOTAL_TIME, g_GameManager.plst.totalHours,
-                                       g_GameManager.plst.totalMinutes, g_GameManager.plst.totalSeconds);
+            g_AnmManager->DrawTextLeft(vm, COLOR_TEXT_WHITE, 0,
+                                       EnglishTranslation::Text("result.total_time", TH_RESULT_TOTAL_TIME),
+                                       g_GameManager.plst.totalHours, g_GameManager.plst.totalMinutes, g_GameManager.plst.totalSeconds);
 
             g_Supervisor.UpdatePlayTime();
 
@@ -2038,14 +2042,16 @@ i32 ResultScreen::HandleOtherStatsScreen()
             pos.y += 17.0f;
             vm->pos = pos;
 
-            g_AnmManager->DrawTextLeft(vm, COLOR_TEXT_WHITE, 0, TH_RESULT_TOTAL_PLAYTIME, g_GameManager.plst.gameHours,
-                                       g_GameManager.plst.gameMinutes, g_GameManager.plst.gameSeconds);
+            g_AnmManager->DrawTextLeft(vm, COLOR_TEXT_WHITE, 0,
+                                       EnglishTranslation::Text("result.total_playtime", TH_RESULT_TOTAL_PLAYTIME),
+                                       g_GameManager.plst.gameHours, g_GameManager.plst.gameMinutes, g_GameManager.plst.gameSeconds);
 
             vm++;
             pos.y += 17.0f;
             vm->pos = pos;
 
-            g_AnmManager->DrawTextLeft(vm, COLOR_TEXT_WHITE, 0, TH_RESULT_PLAYCOUNT_INFO);
+            g_AnmManager->DrawTextLeft(vm, COLOR_TEXT_WHITE, 0,
+                                       EnglishTranslation::Text("result.play_header", TH_RESULT_PLAYCOUNT_INFO));
 
             for (i32 i = 0; i < SHOT_ALL; i++)
             {
@@ -2053,7 +2059,8 @@ i32 ResultScreen::HandleOtherStatsScreen()
                 pos.y += 17.0f;
                 vm->pos = pos;
 
-                g_AnmManager->DrawTextLeft(vm, COLOR_TEXT_WHITE, 0, "%s %6d %6d %6d %6d %6d %6d", g_CharacterList[i],
+                g_AnmManager->DrawTextLeft(vm, COLOR_TEXT_WHITE, 0, "%s %6d %6d %6d %6d %6d %6d",
+                                           EnglishTranslation::Character(i, g_CharacterList[i]),
                                            g_GameManager.plst.playDataByDifficulty[EASY].attemptsPerCharacter[i],
                                            g_GameManager.plst.playDataByDifficulty[NORMAL].attemptsPerCharacter[i],
                                            g_GameManager.plst.playDataByDifficulty[HARD].attemptsPerCharacter[i],
@@ -2066,7 +2073,8 @@ i32 ResultScreen::HandleOtherStatsScreen()
             pos.y += 17.0f;
             vm->pos = pos;
 
-            g_AnmManager->DrawTextLeft(vm, COLOR_TEXT_WHITE, 0, "%s %6d %6d %6d %6d %6d %6d", g_CharacterList[SHOT_ALL],
+            g_AnmManager->DrawTextLeft(vm, COLOR_TEXT_WHITE, 0, "%s %6d %6d %6d %6d %6d %6d",
+                                       EnglishTranslation::Character(SHOT_ALL, g_CharacterList[SHOT_ALL]),
                                        g_GameManager.plst.playDataByDifficulty[EASY].attemptsTotal,
                                        g_GameManager.plst.playDataByDifficulty[NORMAL].attemptsTotal,
                                        g_GameManager.plst.playDataByDifficulty[HARD].attemptsTotal,
@@ -2079,7 +2087,8 @@ i32 ResultScreen::HandleOtherStatsScreen()
             vm->pos = pos;
 
             g_AnmManager->DrawTextLeft(
-                vm, COLOR_TEXT_WHITE, 0, TH_RESULT_CLEAR_COUNT, g_GameManager.plst.playDataByDifficulty[EASY].clears,
+                vm, COLOR_TEXT_WHITE, 0, EnglishTranslation::Text("result.clear_count", TH_RESULT_CLEAR_COUNT),
+                g_GameManager.plst.playDataByDifficulty[EASY].clears,
                 g_GameManager.plst.playDataByDifficulty[NORMAL].clears,
                 g_GameManager.plst.playDataByDifficulty[HARD].clears,
                 g_GameManager.plst.playDataByDifficulty[LUNATIC].clears,
@@ -2089,7 +2098,8 @@ i32 ResultScreen::HandleOtherStatsScreen()
             pos.y += 17.0f;
             vm->pos = pos;
 
-            g_AnmManager->DrawTextLeft(vm, COLOR_TEXT_WHITE, 0, TH_RESULT_CONTINUE_COUNT,
+            g_AnmManager->DrawTextLeft(vm, COLOR_TEXT_WHITE, 0,
+                                       EnglishTranslation::Text("result.continue_count", TH_RESULT_CONTINUE_COUNT),
                                        g_GameManager.plst.playDataByDifficulty[EASY].continues,
                                        g_GameManager.plst.playDataByDifficulty[NORMAL].continues,
                                        g_GameManager.plst.playDataByDifficulty[HARD].continues,
@@ -2101,7 +2111,8 @@ i32 ResultScreen::HandleOtherStatsScreen()
             pos.y += 17.0f;
             vm->pos = pos;
 
-            g_AnmManager->DrawTextLeft(vm, COLOR_TEXT_WHITE, 0, TH_RESULT_PRACTICE_COUNT,
+            g_AnmManager->DrawTextLeft(vm, COLOR_TEXT_WHITE, 0,
+                                       EnglishTranslation::Text("result.practice_count", TH_RESULT_PRACTICE_COUNT),
                                        g_GameManager.plst.playDataByDifficulty[EASY].practices,
                                        g_GameManager.plst.playDataByDifficulty[NORMAL].practices,
                                        g_GameManager.plst.playDataByDifficulty[HARD].practices,
@@ -2136,8 +2147,9 @@ i32 ResultScreen::HandleOtherStatsScreen()
             {
                 vm = &this->textVms[0];
 
-                g_AnmManager->DrawTextLeft(vm, COLOR_TEXT_WHITE, 0, TH_RESULT_TOTAL_TIME, g_GameManager.plst.totalHours,
-                                           g_GameManager.plst.totalMinutes, g_GameManager.plst.totalSeconds);
+                g_AnmManager->DrawTextLeft(vm, COLOR_TEXT_WHITE, 0,
+                                           EnglishTranslation::Text("result.total_time", TH_RESULT_TOTAL_TIME),
+                                           g_GameManager.plst.totalHours, g_GameManager.plst.totalMinutes, g_GameManager.plst.totalSeconds);
 
                 this->lastDisplayedTotalSeconds = g_GameManager.plst.totalSeconds;
             }

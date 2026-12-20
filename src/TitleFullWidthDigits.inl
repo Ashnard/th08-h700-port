@@ -7,6 +7,11 @@ char *__fastcall ConvertToFullWidthDigits(i32 value, i32 width)
     i32 i;
     multiplier = 1;
     memset(g_FullWidthNumberBuffer, 0, sizeof(g_FullWidthNumberBuffer));
+    if (EnglishTranslation::IsActive())
+    {
+        snprintf(g_FullWidthNumberBuffer, sizeof(g_FullWidthNumberBuffer), "%0*d", (int)width, (int)value);
+        return g_FullWidthNumberBuffer;
+    }
     for (i = 1; i < width; i++)
         multiplier *= 10;
     i = 0;

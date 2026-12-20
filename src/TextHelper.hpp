@@ -46,6 +46,10 @@ class TextHelper
     static void RenderTextToTexture(i32 xPos, i32 yPos, i32 spriteWidth, i32 spriteHeight, i32 fontHeight,
                                     i32 fontWidth, COLORREF textColor, COLORREF outlineType, const char *string,
                                     IDirect3DTexture8 *outTexture);
+    static bool RenderEnglishTextToTexture(IDirect3DTexture8 *outTexture, i32 xPos, i32 yPos, i32 slotWidth,
+                                           i32 slotHeight, i32 fontHeight, i32 fontWidth, COLORREF textColor,
+                                           COLORREF outlineType, const char *string, i32 align,
+                                           f32 horizontalScale);
 
   private:
     D3DFORMAT format;

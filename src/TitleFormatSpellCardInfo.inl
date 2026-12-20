@@ -29,27 +29,32 @@ void TitleScreen::FormatSpellCardInfo()
 
     if (this->currentScreenState == TitleCurrentScreenState_Init || this->spellCardInfoRevealCountdown == 11)
     {
+        const char *name = totalAttempts == 0
+            ? EnglishTranslation::Text("spellpractice.owner_unknown", "\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48")
+            : EnglishTranslation::SpellName(spellCardNumber, g_GameManager.catkData[spellCardNumber].spellName);
         g_AnmManager->DrawTextLeft(&this->spellCardInfoVms[0], COLOR_TEXT_WHITE, 0,
-            "\x82\x6D\x82\x8F\x81\x44%s\x81\x40\x81\x40%s",
-            ConvertToFullWidthDigits(spellCardNumber + 1, 3),
-            totalAttempts == 0 ? "\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48"
-                               : g_GameManager.catkData[spellCardNumber].spellName);
+            EnglishTranslation::Text("spellpractice.number_name", "\x82\x6D\x82\x8F\x81\x44%s\x81\x40\x81\x40%s"),
+            ConvertToFullWidthDigits(spellCardNumber + 1, 3), name);
     }
 
     if (this->currentScreenState == TitleCurrentScreenState_Init || this->spellCardInfoRevealCountdown == 9)
     {
+        i32 difficulty = Spellcard::GetDifficultyFromSpellCard(spellCardNumber);
+        const char *owner = totalAttempts == 0
+            ? EnglishTranslation::Text("spellpractice.owner_unknown", "\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48")
+            : EnglishTranslation::SpellOwner(spellCardNumber, g_GameManager.catkData[spellCardNumber].spellOwnerName);
+        const char *difficultyName = EnglishTranslation::Indexed("spelldifficulty.", difficulty,
+                                                                 g_TitleSpellDifficultyNames[difficulty]);
+        const char *lastSuffix = EnglishTranslation::Text("spellpractice.last_suffix", "Last");
         g_AnmManager->DrawTextLeft(&this->spellCardInfoVms[1], COLOR_TEXT_WHITE, 0,
-            "\x8E\x67\x97\x70\x8E\xD2  %s\x81\x40\x81\x40%s %s",
-            totalAttempts == 0 ? "\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48"
-                               : g_GameManager.catkData[spellCardNumber].spellOwnerName,
-            g_TitleSpellDifficultyNames[Spellcard::GetDifficultyFromSpellCard(spellCardNumber)],
-            Spellcard::IsLastSpell(spellCardNumber) ? "Last" : " ");
+            EnglishTranslation::Text("spellpractice.owner_format", "\x8E\x67\x97\x70\x8E\xD2  %s\x81\x40\x81\x40%s %s"),
+            owner, difficultyName, Spellcard::IsLastSpell(spellCardNumber) ? lastSuffix : " ");
     }
 
     if (this->currentScreenState == TitleCurrentScreenState_Init)
     {
         g_AnmManager->DrawTextLeft(&this->spellCardInfoVms[2], COLOR_TEXT_WHITE, 0,
-            TH_TITLE_SPELL_CAPTURE_ALL_FORMAT,
+            EnglishTranslation::Text("spellpractice.capture_all_format", TH_TITLE_SPELL_CAPTURE_ALL_FORMAT),
             ResultScreen::GetCharacterName(g_GameManager.shotType));
     }
 
@@ -100,7 +105,7 @@ void TitleScreen::FormatSpellCardInfo()
 
     if (this->currentScreenState == TitleCurrentScreenState_Init)
         g_AnmManager->DrawTextLeft(&this->spellCardInfoVms[4], COLOR_TEXT_WHITE, 0,
-            "\x83\x4A\x81\x5B\x83\x68\x82\xCC\x95\xE2\x91\xAB");
+            EnglishTranslation::Text("spellpractice.comment_title", "\x83\x4A\x81\x5B\x83\x68\x82\xCC\x95\xE2\x91\xAB"));
 
     if (this->currentScreenState == TitleCurrentScreenState_Init || this->spellCardInfoRevealCountdown == 5)
     {
@@ -108,18 +113,21 @@ void TitleScreen::FormatSpellCardInfo()
             spellCardNumber >= SPELLCARD_LAST_WORD_START - 1 && spellCardNumber <= SPELLCARD_LW_YUKARI &&
             !g_GameManager.IsLastWordSpellCardAttempted(spellCardNumber))
         {
-            g_AnmManager->DrawTextLeft(&this->spellCardInfoVms[5], COLOR_TEXT_WHITE, 0, g_TitleLastWordCommentFormats[spellCardNumber - (SPELLCARD_LAST_WORD_START - 1)].format1,
-                g_TitleLastWordCommentFormats[spellCardNumber - (SPELLCARD_LAST_WORD_START - 1)].args1[0] + 1, g_TitleLastWordCommentFormats[spellCardNumber - (SPELLCARD_LAST_WORD_START - 1)].args1[1] + 1, g_TitleLastWordCommentFormats[spellCardNumber - (SPELLCARD_LAST_WORD_START - 1)].args1[2] + 1,
-                g_TitleLastWordCommentFormats[spellCardNumber - (SPELLCARD_LAST_WORD_START - 1)].args1[3] + 1, g_TitleLastWordCommentFormats[spellCardNumber - (SPELLCARD_LAST_WORD_START - 1)].args1[4] + 1);
+            i32 conditionIndex = spellCardNumber - (SPELLCARD_LAST_WORD_START - 1);
+            g_AnmManager->DrawTextLeft(&this->spellCardInfoVms[5], COLOR_TEXT_WHITE, 0,
+                EnglishTranslation::Indexed("lwcond1.", conditionIndex, g_TitleLastWordCommentFormats[conditionIndex].format1),
+                g_TitleLastWordCommentFormats[conditionIndex].args1[0] + 1, g_TitleLastWordCommentFormats[conditionIndex].args1[1] + 1,
+                g_TitleLastWordCommentFormats[conditionIndex].args1[2] + 1, g_TitleLastWordCommentFormats[conditionIndex].args1[3] + 1,
+                g_TitleLastWordCommentFormats[conditionIndex].args1[4] + 1);
         }
         else
         {
             memset(commentLine1, 0, sizeof(commentLine1));
             memcpy(commentLine1, g_GameManager.catkData[spellCardNumber].spellCommentLine1, 64);
-            g_AnmManager->DrawTextLeft(&this->spellCardInfoVms[5], COLOR_TEXT_WHITE, 0,
-                g_GameManager.catkData[spellCardNumber].spellPracticeHistory.captures[SHOT_ALL] == 0
-                    ? "\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48"
-                    : commentLine1);
+            const char *comment1 = g_GameManager.catkData[spellCardNumber].spellPracticeHistory.captures[SHOT_ALL] == 0
+                ? EnglishTranslation::Text("spellpractice.comment_hidden", "\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48")
+                : EnglishTranslation::SpellCommentLine(spellCardNumber, 0, commentLine1);
+            g_AnmManager->DrawTextLeft(&this->spellCardInfoVms[5], COLOR_TEXT_WHITE, 0, "%s", comment1);
         }
     }
 
@@ -129,18 +137,21 @@ void TitleScreen::FormatSpellCardInfo()
             spellCardNumber >= SPELLCARD_LAST_WORD_START - 1 && spellCardNumber <= SPELLCARD_LW_YUKARI &&
             !g_GameManager.IsLastWordSpellCardAttempted(spellCardNumber))
         {
-            g_AnmManager->DrawTextLeft(&this->spellCardInfoVms[6], COLOR_TEXT_WHITE, 0, g_TitleLastWordCommentFormats[spellCardNumber - (SPELLCARD_LAST_WORD_START - 1)].format2,
-                g_TitleLastWordCommentFormats[spellCardNumber - (SPELLCARD_LAST_WORD_START - 1)].args2[0] + 1, g_TitleLastWordCommentFormats[spellCardNumber - (SPELLCARD_LAST_WORD_START - 1)].args2[1] + 1, g_TitleLastWordCommentFormats[spellCardNumber - (SPELLCARD_LAST_WORD_START - 1)].args2[2] + 1,
-                g_TitleLastWordCommentFormats[spellCardNumber - (SPELLCARD_LAST_WORD_START - 1)].args2[3] + 1, g_TitleLastWordCommentFormats[spellCardNumber - (SPELLCARD_LAST_WORD_START - 1)].args2[4] + 1);
+            i32 conditionIndex = spellCardNumber - (SPELLCARD_LAST_WORD_START - 1);
+            g_AnmManager->DrawTextLeft(&this->spellCardInfoVms[6], COLOR_TEXT_WHITE, 0,
+                EnglishTranslation::Indexed("lwcond2.", conditionIndex, g_TitleLastWordCommentFormats[conditionIndex].format2),
+                g_TitleLastWordCommentFormats[conditionIndex].args2[0] + 1, g_TitleLastWordCommentFormats[conditionIndex].args2[1] + 1,
+                g_TitleLastWordCommentFormats[conditionIndex].args2[2] + 1, g_TitleLastWordCommentFormats[conditionIndex].args2[3] + 1,
+                g_TitleLastWordCommentFormats[conditionIndex].args2[4] + 1);
         }
         else
         {
             memset(commentLine2, 0, sizeof(commentLine2));
             memcpy(commentLine2, g_GameManager.catkData[spellCardNumber].spellCommentLine2, 64);
-            g_AnmManager->DrawTextLeft(&this->spellCardInfoVms[6], COLOR_TEXT_WHITE, 0,
-                g_GameManager.catkData[spellCardNumber].spellPracticeHistory.captures[SHOT_ALL] == 0
-                    ? "\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48"
-                    : commentLine2);
+            const char *comment2 = g_GameManager.catkData[spellCardNumber].spellPracticeHistory.captures[SHOT_ALL] == 0
+                ? EnglishTranslation::Text("spellpractice.comment_hidden", "\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48\x81\x48")
+                : EnglishTranslation::SpellCommentLine(spellCardNumber, 1, commentLine2);
+            g_AnmManager->DrawTextLeft(&this->spellCardInfoVms[6], COLOR_TEXT_WHITE, 0, "%s", comment2);
         }
     }
 

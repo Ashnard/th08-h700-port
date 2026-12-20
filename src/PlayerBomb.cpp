@@ -1,5 +1,7 @@
 #include "th_pch.h"
 
+#include "EnglishTranslation.hpp"
+
 #include "AsciiManager.hpp"
 #include "Background.hpp"
 #include "BulletManager.hpp"
@@ -188,7 +190,7 @@ void __fastcall UpdateFantasyOrbBomb(Player *player)
     if (bomb->timer.HasTicked() && bomb->timer == 0)
     {
         BeginBombSpell(player, 0,
-                     "\x97\xEC\x95\x84\x81\x75\x96\xB2\x91\x7A\x96\xAD\x8E\xEC\x81\x76",
+                     EnglishTranslation::Text("bomb.reimu", "\x97\xEC\x95\x84\x81\x75\x96\xB2\x91\x7A\x96\xAD\x8E\xEC\x81\x76"),
                      200, 260, 0);
         g_EffectManager.SpawnEffect(EFFECT_PLAYER_DEATH_OR_BOMB_RING, D3DXVECTOR3_PTR(&player->position), 1, 0xFF4040FF);
         angle = -ZUN_PI;
@@ -387,7 +389,7 @@ void __fastcall UpdateFantasySealBlinkDeathbomb(Player *player)
     if (bomb->timer.HasTicked() && bomb->timer == 0)
     {
         BeginBombSpell(player, 0,
-                     "\x90\x5F\x97\xEC\x81\x75\x96\xB2\x91\x7A\x95\x95\x88\xF3\x81\x40\x8F\x75\x81\x76",
+                     EnglishTranslation::Text("bomb.reimu_last", "\x90\x5F\x97\xEC\x81\x75\x96\xB2\x91\x7A\x95\x95\x88\xF3\x81\x40\x8F\x75\x81\x76"),
                      200, 260, 1);
         g_EffectManager.SpawnEffect(EFFECT_PLAYER_DEATH_OR_BOMB_RING, D3DXVECTOR3_PTR(&player->position), 1, 0xFF4040FF);
         angle = -ZUN_PI;
@@ -543,11 +545,11 @@ void __fastcall UpdateDissolveSpell(Player *player)
     {
         if (!g_GameManager.IsSpellPractice())
             BeginBombSpell(player, -1,
-                         "\x81\x75\x83\x66\x83\x42\x83\x5D\x83\x8B\x83\x75\x83\x58\x83\x79\x83\x8B\x81\x76",
+                         EnglishTranslation::Text("bomb.dissolve", "\x81\x75\x83\x66\x83\x42\x83\x5D\x83\x8B\x83\x75\x83\x58\x83\x79\x83\x8B\x81\x76"),
                          120, 200, 0);
         else
             BeginBombSpell(player, -1,
-                         "\x81\x75\x83\x66\x83\x42\x83\x5D\x83\x8B\x83\x75\x83\x58\x83\x79\x83\x8B\x81\x76",
+                         EnglishTranslation::Text("bomb.dissolve", "\x81\x75\x83\x66\x83\x42\x83\x5D\x83\x8B\x83\x75\x83\x58\x83\x79\x83\x8B\x81\x76"),
                          40, 200, 0);
 
         g_EffectManager.SpawnEffect(EFFECT_PLAYER_DEATH_OR_BOMB_RING, D3DXVECTOR3_PTR(&player->position), 1, 0xff4040ff);
@@ -622,7 +624,7 @@ void __fastcall UpdateArtfulSacrificeBomb(Player *player)
     if (bomb->timer.HasTicked() && bomb->timer == 0)
     {
         BeginBombSpell(player, 1,
-                     "\x96\x82\x95\x84\x81\x75\x83\x41\x81\x5B\x83\x65\x83\x42\x83\x74\x83\x8B\x83\x54\x83\x4E\x83\x8A\x83\x74\x83\x40\x83\x43\x83\x58\x81\x76",
+                     EnglishTranslation::Text("bomb.alice", "\x96\x82\x95\x84\x81\x75\x83\x41\x81\x5B\x83\x65\x83\x42\x83\x74\x83\x8B\x83\x54\x83\x4E\x83\x8A\x83\x74\x83\x40\x83\x43\x83\x58\x81\x76"),
                      210, 250, 0);
         g_SoundPlayer.PlaySoundByIdx(SOUND_GUN, 0);
         workItem->position = player->optionStates[0].position;
@@ -737,7 +739,7 @@ void __fastcall UpdateReturnInanimatenessDeathbomb(Player *player)
     if (bomb->timer.HasTicked() && bomb->timer == 0)
     {
         BeginBombSpell(player, 1,
-                     "\x96\x82\x91\x80\x81\x75\x83\x8A\x83\x5E\x81\x5B\x83\x93\x83\x43\x83\x69\x83\x6A\x83\x81\x83\x67\x83\x6C\x83\x58\x81\x76",
+                     EnglishTranslation::Text("bomb.alice_last", "\x96\x82\x91\x80\x81\x75\x83\x8A\x83\x5E\x81\x5B\x83\x93\x83\x43\x83\x69\x83\x6A\x83\x81\x83\x67\x83\x6C\x83\x58\x81\x76"),
                      230, 280, 1);
         g_SoundPlayer.PlaySoundByIdx(SOUND_GUN, 0);
         workItem->position = player->position;
@@ -979,7 +981,7 @@ void __fastcall UpdateMasterSparkBomb(Player *player)
     if (bomb->timer.HasTicked() && bomb->timer == 0)
     {
         BeginBombSpell(player, 0,
-                     "\x97\xF6\x95\x84\x81\x75\x83\x7D\x83\x58\x83\x5E\x81\x5B\x83\x58\x83\x70\x81\x5B\x83\x4E\x81\x76",
+                     EnglishTranslation::Text("bomb.marisa", "\x97\xF6\x95\x84\x81\x75\x83\x7D\x83\x58\x83\x5E\x81\x5B\x83\x58\x83\x70\x81\x5B\x83\x4E\x81\x76"),
                      300, 350, 0);
         angle = -ZUN_PI;
         workItem = &bomb->workItems[0];
@@ -1056,7 +1058,7 @@ void __fastcall UpdateFinalSparkDeathbomb(Player *player)
     if (bomb->timer.HasTicked() && bomb->timer == 0)
     {
         BeginBombSpell(player, 0,
-                     "\x96\x82\x96\x43\x81\x75\x83\x74\x83\x40\x83\x43\x83\x69\x83\x8B\x83\x58\x83\x70\x81\x5B\x83\x4E\x81\x76",
+                     EnglishTranslation::Text("bomb.marisa_last", "\x96\x82\x96\x43\x81\x75\x83\x74\x83\x40\x83\x43\x83\x69\x83\x8B\x83\x58\x83\x70\x81\x5B\x83\x4E\x81\x76"),
                      350, 380, 1);
         angle = -ZUN_PI;
         workItem = &bomb->workItems[0];
@@ -1143,7 +1145,7 @@ void __fastcall UpdateRedNightlessCastleBomb(Player *player)
     if (bomb->timer.HasTicked() && bomb->timer == 0)
     {
         BeginBombSpell(player, 1,
-                     "\x8D\x67\x95\x84\x81\x75\x95\x73\x96\xE9\x8F\xE9\x83\x8C\x83\x62\x83\x68\x81\x76",
+                     EnglishTranslation::Text("bomb.remilia", "\x8D\x67\x95\x84\x81\x75\x95\x73\x96\xE9\x8F\xE9\x83\x8C\x83\x62\x83\x68\x81\x76"),
                      240, 290, 0);
         g_SoundPlayer.PlaySoundByIdx(SOUND_GUN, 0);
         workItem[0].position = player->optionStates[0].target;
@@ -1275,7 +1277,7 @@ void __fastcall UpdateScarletDevilDeathbomb(Player *player)
     if (bomb->timer.HasTicked() && bomb->timer == 0)
     {
         BeginBombSpell(player, 1,
-                     "\x8D\x67\x96\x82\x81\x75\x83\x58\x83\x4A\x81\x5B\x83\x8C\x83\x62\x83\x67\x83\x66\x83\x72\x83\x8B\x81\x76",
+                     EnglishTranslation::Text("bomb.remilia_last", "\x8D\x67\x96\x82\x81\x75\x83\x58\x83\x4A\x81\x5B\x83\x8C\x83\x62\x83\x67\x83\x66\x83\x72\x83\x8B\x81\x76"),
                      280, 320, 1);
         g_SoundPlayer.PlaySoundByIdx(SOUND_GUN, 0);
         workItem[0].position = player->optionStates[0].target;
@@ -1408,7 +1410,7 @@ void __fastcall UpdateKillingDollBomb(Player *player)
     if (bomb->timer.HasTicked() && bomb->timer == 0)
     {
         BeginBombSpell(player, 0,
-                     "\x8C\xB6\x95\x84\x81\x75\x8E\x45\x90\x6C\x83\x68\x81\x5B\x83\x8B\x81\x76",
+                     EnglishTranslation::Text("bomb.sakuya", "\x8C\xB6\x95\x84\x81\x75\x8E\x45\x90\x6C\x83\x68\x81\x5B\x83\x8B\x81\x76"),
                      250, 290, 0);
         workItem = bomb->workItems;
         for (i = 0; i < 96; i++, workItem++)
@@ -1531,7 +1533,7 @@ void __fastcall UpdateNightMistPhantomKillerDeathbomb(Player *player)
     if (bomb->timer.HasTicked() && bomb->timer == 0)
     {
         BeginBombSpell(player, 0,
-                     "\x8C\xB6\x91\x92\x81\x75\x96\xE9\x96\xB6\x82\xCC\x8C\xB6\x89\x65\x8E\x45\x90\x6C\x8B\x53\x81\x76",
+                     EnglishTranslation::Text("bomb.sakuya_last", "\x8C\xB6\x91\x92\x81\x75\x96\xE9\x96\xB6\x82\xCC\x8C\xB6\x89\x65\x8E\x45\x90\x6C\x8B\x53\x81\x76"),
                      320, 350, 1);
         workItem = bomb->workItems;
         for (i = 0; i < 128; i++, workItem++)
@@ -1703,7 +1705,7 @@ void __fastcall UpdateQuadrupleBarrierBomb(Player *player)
         PlayerCollisionRegion *slot;
 
         BeginBombSpell(player, 1,
-                     "\x8B\xAB\x95\x84\x81\x75\x8E\x6C\x8F\x64\x8C\x8B\x8A\x45\x81\x76",
+                     EnglishTranslation::Text("bomb.yukari", "\x8B\xAB\x95\x84\x81\x75\x8E\x6C\x8F\x64\x8C\x8B\x8A\x45\x81\x76"),
                      150, 200, 0);
         angle = -ZUN_PI;
         workItem = &bomb->workItems[0];
@@ -1834,7 +1836,7 @@ void __fastcall UpdateSlashOfFutureEternityDeathbomb(Player *player)
     if (bomb->timer.HasTicked() && bomb->timer == 0)
     {
         BeginBombSpell(player, 0,
-                     "\x90\x6C\x8B\x53\x81\x75\x96\xA2\x97\x88\x89\x69\x8D\x85\x8E\x61\x81\x76",
+                     EnglishTranslation::Text("bomb.youmu_last", "\x90\x6C\x8B\x53\x81\x75\x96\xA2\x97\x88\x89\x69\x8D\x85\x8E\x61\x81\x76"),
                      250, 300, 0);
         g_SoundPlayer.PlaySoundByIdx(SOUND_GUN, 0);
         player->verticalSpeedMultiplier = 0.0f;
@@ -2018,7 +2020,7 @@ void __fastcall UpdateSlashOfPresentWorldBomb(Player *player)
     if (bomb->timer.HasTicked() && bomb->timer == 0)
     {
         BeginBombSpell(player, 0,
-                     "\x90\x6C\x95\x84\x81\x75\x8C\xBB\x90\xA2\x8E\x61\x81\x76",
+                     EnglishTranslation::Text("bomb.youmu", "\x90\x6C\x95\x84\x81\x75\x8C\xBB\x90\xA2\x8E\x61\x81\x76"),
                      220, 270, 0);
         g_SoundPlayer.PlaySoundByIdx(SOUND_GUN, 0);
         player->verticalSpeedMultiplier = 0.0f;
@@ -2238,7 +2240,7 @@ void __fastcall UpdateEternalNightQuadrupleBarrierDeathbomb(Player *player)
         PlayerCollisionRegion *slot;
 
         BeginBombSpell(player, 1,
-                     "\x8B\xAB\x8A\x45\x81\x75\x89\x69\x96\xE9\x8E\x6C\x8F\x64\x8C\x8B\x8A\x45\x81\x76",
+                     EnglishTranslation::Text("bomb.yukari_last", "\x8B\xAB\x8A\x45\x81\x75\x89\x69\x96\xE9\x8E\x6C\x8F\x64\x8C\x8B\x8A\x45\x81\x76"),
                      250, 300, 1);
         angle = -ZUN_PI;
         workItem = &bomb->workItems[0];
@@ -2372,7 +2374,7 @@ void __fastcall UpdateGhastlyDreamBomb(Player *player)
     if (bomb->timer.HasTicked() && bomb->timer == 0)
     {
         BeginBombSpell(player, 1,
-                     "\x8E\x80\x95\x84\x81\x75\x83\x4D\x83\x83\x83\x58\x83\x67\x83\x8A\x83\x68\x83\x8A\x81\x5B\x83\x80\x81\x76",
+                     EnglishTranslation::Text("bomb.yuyuko", "\x8E\x80\x95\x84\x81\x75\x83\x4D\x83\x83\x83\x58\x83\x67\x83\x8A\x83\x68\x83\x8A\x81\x5B\x83\x80\x81\x76"),
                      300, 350, 0);
 
         workItem = bomb->workItems;
@@ -2502,7 +2504,7 @@ void __fastcall UpdateEternalSleepInDreamlandDeathbomb(Player *player)
     if (bomb->timer.HasTicked() && bomb->timer == 0)
     {
         BeginBombSpell(player, 1,
-                     "\x8E\x80\x92\xB1\x81\x75\x89\xD8\xE3\xEF\x82\xCC\x89\x69\x96\xB0\x81\x76",
+                     EnglishTranslation::Text("bomb.yuyuko_last", "\x8E\x80\x92\xB1\x81\x75\x89\xD8\xE3\xEF\x82\xCC\x89\x69\x96\xB0\x81\x76"),
                      300, 350, 1);
 
         workItem = bomb->workItems;

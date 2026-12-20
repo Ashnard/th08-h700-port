@@ -3,6 +3,7 @@
 #undef TH08_MUSICROOM_SUPERVISOR_PRELOAD_OUT_OF_LINE
 
 #include "AsciiManager.hpp"
+#include "EnglishTranslation.hpp"
 #include "GameManager.hpp"
 #include "MusicRoom.hpp"
 #include "SoundPlayer.hpp"
@@ -176,7 +177,15 @@ i32 MusicRoom::ProcessInput()
             }
             else
             {
-                memcpy(buf1, g_BgmNotUnlockedWarning[i], 64);
+                const char *warning =
+                    EnglishTranslation::Indexed("music.warn.", i, g_BgmNotUnlockedWarning[i]);
+                memset(buf1, 0, sizeof(buf1));
+                size_t warningLength = strlen(warning);
+                if (warningLength > 64)
+                {
+                    warningLength = 64;
+                }
+                memcpy(buf1, warning, warningLength);
             }
 
             if (buf1[0] != '\0')
@@ -209,7 +218,15 @@ i32 MusicRoom::ProcessInput()
 
         memset(buf2, 0, sizeof(buf2));
 
-        memcpy(buf2, this->trackDescriptors[this->cursor].descriptors[0], 64);
+        const char *nowPlaying =
+            EnglishTranslation::IsActive() ? this->trackDescriptors[this->cursor].title
+                                           : this->trackDescriptors[this->cursor].descriptors[0];
+        size_t nowPlayingLength = strlen(nowPlaying);
+        if (nowPlayingLength > 64)
+        {
+            nowPlayingLength = 64;
+        }
+        memcpy(buf2, nowPlaying, nowPlayingLength);
 
         g_AnmManager->DrawTextLeft(&this->descriptionVms[7], 0xffe0c0, 0x300000, buf2);
     }
@@ -538,7 +555,9 @@ out:
         }
         else
         {
-            g_AnmManager->DrawTextLeft(&musicRoom->songNameVms[i], 0x80a0c0, 0x100040, TH_SONG_NAME_NOT_UNLOCKED);
+            g_AnmManager->DrawTextLeft(
+                &musicRoom->songNameVms[i], 0x80a0c0, 0x100040,
+                EnglishTranslation::Text("music.not_unlocked", TH_SONG_NAME_NOT_UNLOCKED));
         }
 
         musicRoom->songNameVms[i].pos.x = 93.0f;

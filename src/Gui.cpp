@@ -274,10 +274,10 @@ i32 GuiImpl::RunMsg()
     GuiMessageConfigureAllPortraitsArgs *portraitArgs;
     u32 k;
     GuiMessageConfigurePortraitArgs *portraitSpriteArgs;
-    char text3[64];
-    char text19[64];
-    char text20[64];
-    char text16[64];
+    char text3[512];
+    char text19[512];
+    char text20[512];
+    char text16[512];
     u32 i;
 
     if (this->message.currentMsgIdx < 0)
@@ -488,7 +488,7 @@ i32 GuiImpl::RunMsg()
             if (args->dialogueText.lineIndex == 0 &&
                 this->message.dialogueLines[1].scriptIndex >= 0)
             {
-                g_AnmManager->DrawTextLeft(&this->message.dialogueLines[1],
+                g_AnmManager->DrawDialogueText(&this->message.dialogueLines[1],
                                            this->message.textColors[args->dialogueText.colorIndex],
                                            this->message.shadowColors[args->dialogueText.colorIndex], " ");
             }
@@ -498,7 +498,7 @@ i32 GuiImpl::RunMsg()
                 this->message.dialogueLines[args->dialogueText.lineIndex].fontHeight =
                 this->message.fontSize;
             DecryptGuiMessageText(text3, args->dialogueText.encryptedText);
-            g_AnmManager->DrawTextLeft(&this->message.dialogueLines[args->dialogueText.lineIndex],
+            g_AnmManager->DrawDialogueText(&this->message.dialogueLines[args->dialogueText.lineIndex],
                                        this->message.textColors[args->dialogueText.colorIndex],
                                        this->message.shadowColors[args->dialogueText.colorIndex], text3);
             this->message.framesElapsedDuringPause = 0;
@@ -510,7 +510,7 @@ i32 GuiImpl::RunMsg()
             {
                 if (this->message.dialogueLines[1].scriptIndex >= 0)
                 {
-                    g_AnmManager->DrawTextLeft(&this->message.dialogueLines[1],
+                    g_AnmManager->DrawDialogueText(&this->message.dialogueLines[1],
                         this->message.textColors[this->message.textColorIndex],
                         this->message.shadowColors[this->message.textColorIndex], " ");
                 }
@@ -523,7 +523,7 @@ i32 GuiImpl::RunMsg()
                 this->message.dialogueLines[this->message.dialogueLineIndex].fontHeight =
                 this->message.fontSize;
             DecryptGuiMessageText(text16, args->plainText.encryptedText);
-            g_AnmManager->DrawTextLeft(
+            g_AnmManager->DrawDialogueText(
                 &this->message.dialogueLines[this->message.dialogueLineIndex],
                 this->message.textColors[this->message.textColorIndex],
                 this->message.shadowColors[this->message.textColorIndex], text16);
@@ -539,7 +539,7 @@ i32 GuiImpl::RunMsg()
                 this->message.dialogueLines[0].fontHeight =
                 this->message.fontSize;
             DecryptGuiMessageText(text19, args->plainText.encryptedText);
-            g_AnmManager->DrawTextLeft(&this->message.dialogueLines[0],
+            g_AnmManager->DrawDialogueText(&this->message.dialogueLines[0],
                 this->message.textColors[0],
                 this->message.shadowColors[0], text19);
             this->message.framesElapsedDuringPause = 0;
@@ -552,7 +552,7 @@ i32 GuiImpl::RunMsg()
                 this->message.dialogueLines[1].fontHeight =
                 this->message.fontSize;
             DecryptGuiMessageText(text20, args->plainText.encryptedText);
-            g_AnmManager->DrawTextLeft(&this->message.dialogueLines[1],
+            g_AnmManager->DrawDialogueText(&this->message.dialogueLines[1],
                 this->message.textColors[0],
                 this->message.shadowColors[0], text20);
             this->message.framesElapsedDuringPause = 0;
