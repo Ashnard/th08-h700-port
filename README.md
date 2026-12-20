@@ -6,6 +6,8 @@ beta 3 port and upstream `N0zoM1z0/th08` tag `v0.2.2-linux-64bit`, and adds an
 optional native Touhou Patch Center English translation layer (no thcrap
 runtime) alongside the native GLES3 H700 renderer.
 
+![Touhou 8: Imperishable Night running on H700 in English](screenshots/h700-english.jpg)
+
 ## What you need to bring
 
 - Your own Japanese **Touhou 8 v1.00d** game data: copy `th08.dat` and
