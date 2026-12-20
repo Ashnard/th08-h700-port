@@ -134,7 +134,7 @@ sizes while retaining their existing storage.
 Trace validation and comparison stream the rows, retaining stage boundaries
 and a five-row diagnostic window. On the 126,803-calculation `easy-1-b` pair,
 the comparison process peaked at 17.5 MiB, down from 227 MiB with the buffered
-comparator at `af9cb1d3`. Both produced identical reports. A regression test
+comparator at `2f16fd79`. Both produced identical reports. A regression test
 compares 40,000 rows within a 64 MiB process address-space limit; this budget
 applies to the comparator, while the game runs in its own process.
 
@@ -147,7 +147,7 @@ Measure a completed pair with:
 ```
 
 To measure the preceding comparator, export it with
-`git show af9cb1d3:scripts/compare-replay-traces.py > build/compare-replay-before.py`,
+`git show 2f16fd79:scripts/compare-replay-traces.py > build/compare-replay-before.py`,
 then repeat that command with `PYTHONPATH=scripts` and
 `build/compare-replay-before.py` as the script path. Use the same retained pair
 for both measurements.

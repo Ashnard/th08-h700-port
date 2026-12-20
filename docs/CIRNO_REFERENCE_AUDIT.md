@@ -1,6 +1,6 @@
 # Cirno-Labs reference audit
 
-This audit on `audit/cirno-reference`, based on `bcddaa2c`, found and repaired
+This audit on `audit/cirno-reference`, based on `17a089f2`, found and repaired
 one initialized-data omission. It did not add authored exact credit. The
 remaining replay callback has a new compiler explanation, but its missing
 source construct is still unknown.

@@ -138,7 +138,7 @@ other routes and difficulties, and Linux i386 images remain to be checked.
 The tested x86_64 Debug recorder artifact had SHA-256
 `d74a574ac983d2df7c7a52cd421a868a01b90c34471881802ed83cea9e5b802f`;
 recorder hooks were inactive for these GDB captures. The tested gameplay source
-is the previously validated `af9cb1d3` checkpoint. These October 13 baseline
+is the previously validated `2f16fd79` checkpoint. These October 13 baseline
 captures precede the color repair described below.
 
 ## Stage 4B observation, October 13, 2026
@@ -229,7 +229,7 @@ and blend samples. All 144 D3DX copy samples preserve their raw words. Exhaustiv
 copies preserve every one of the 65,536 words in each of A1R5G5B5, R5G6B5,
 and A4R4G4B4, including alpha bits: 196,608 checks in total.
 
-The pre-repair commit `2ddf6afd` supplies a failure control. It reproduces
+The pre-repair commit `80960704` supplies a failure control. It reproduces
 59 color-sample differences and 92 lossy D3DX copy samples; exhaustive copies
 alter 65,520 words in each of A1R5G5B5 and R5G6B5. A4R4G4B4 remains unchanged.
 Renderer lock, perspective, clipping, and fog contracts also pass after the
@@ -283,7 +283,7 @@ Add a fresh Wine reference and the old-source failure control with:
 
 ```bash
 python3 scripts/analysis/probe-texture-colors.py --wine --check \
-  --baseline-ref 2ddf6afd --expect-baseline-failure \
+  --baseline-ref 80960704 --expect-baseline-failure \
   --output-dir build/texture-color-paired
 ```
 
@@ -313,7 +313,7 @@ The asset-free color experiment additionally needs MinGW's i686 compiler:
 
 ```bash
 python3 scripts/analysis/probe-texture-colors.py \
-  --wine --baseline-ref 2ddf6afd --counterfactual --build-game \
+  --wine --baseline-ref 80960704 --counterfactual --build-game \
   --output-dir build/texture-color-experiment
 ```
 
@@ -382,7 +382,7 @@ control:
 ```bash
 python3 scripts/analysis/probe-font-pixels.py \
   --font /usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf \
-  --baseline-ref 5b07fd8a --output-dir build/font-pixels
+  --baseline-ref 037b57cf --output-dir build/font-pixels
 ```
 
 The probe needs MinGW's i686 compiler, Wine32, Pillow, and the Linux build
@@ -541,7 +541,7 @@ Unused bits must still agree, and every other pixel is compared exactly.
 The first RGB555 repetition exposed 2,712 additional pixel differences. GDI
 quantizes both the pen color and destination to the DIB format before blending;
 five-bit channels expand by bit replication. Restoring those steps removes
-all additional differences. The pre-repair `380dc74b` controls retain 17,682
+all additional differences. The pre-repair `3afb15e6` controls retain 17,682
 unexplained semibold pixels and 20,639 regular pixels. This probe measures API
 behavior independently of the renderer's image threshold.
 
@@ -572,14 +572,14 @@ Reproduce the blending gate after the architecture control above:
 python3 scripts/analysis/probe-font-blending.py \
   --font /usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf \
   --coverage-reference build/freetype-architecture \
-  --baseline-ref 380dc74b --output-dir build/font-blending
+  --baseline-ref 3afb15e6 --output-dir build/font-blending
 python3 scripts/analysis/probe-freetype-architecture.py \
   --font /usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf \
   --strength 0 --output-dir build/freetype-regular
 python3 scripts/analysis/probe-font-blending.py \
   --font /usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf \
   --weight regular --coverage-reference build/freetype-regular \
-  --baseline-ref 380dc74b --output-dir build/font-blending-regular
+  --baseline-ref 3afb15e6 --output-dir build/font-blending-regular
 ```
 
 The blending probe needs MinGW, the Linux build dependencies, Wine32 and Xvfb.
@@ -643,7 +643,7 @@ and D3DX8 archive, Wine32, Xvfb, and the Linux backend build dependencies:
 
 ```bash
 python3 scripts/analysis/probe-surface-scaling.py \
-  --baseline-ref b5608f80 --expect-filter-failure \
+  --baseline-ref 31982bd2 --expect-filter-failure \
   --output-dir build/surface-scaling-control
 ```
 
@@ -669,7 +669,7 @@ The adapter restores the caller's rounding mode after encoding. The 640-case
 extension covers both pixel formats in each conversion direction, four
 patterns, five size/rectangle selections, filters 1–5, default filtering and
 edge flags. Fresh system-compiler and GCC 8 checks match every output word and
-preserve rounding state in every case. The immutable `b5608f80` backend still
+preserve rounding state in every case. The immutable `31982bd2` backend still
 reproduces the original 72/160 result and ignored-filter failure control.
 The existing 297 color/blend samples, 144 raw copies, 196,608 exhaustive copies
 and six renderer groups pass.
@@ -717,7 +717,7 @@ scores and natural exits; retained-evidence verification passes both. The
 calculations agree on all 25 fields, stage-end scores, fingerprints and natural
 exits. Evidence is under `x64-suite/` in the phase directory.
 i386 refresh remains to be done. The compiled source is pinned to
-checkpoint `183cd755`; the build provenance verifies all compiled input hashes
+checkpoint `5d495d2c`; the build provenance verifies all compiled input hashes
 against its LF-normalized Git blobs.
 
 ## Horizontal-edge regression, October 14, 2026
@@ -773,7 +773,7 @@ python3 scripts/analysis/compare-sprite-quads.py \
   --reference build/laser-quads/retail --candidate build/laser-quads \
   --output build/laser-quads/quad-comparison.json
 python3 scripts/analysis/probe-subpixel-quads.py \
-  --capture build/laser-quads --baseline-ref 8702c8ef --check-coverage \
+  --capture build/laser-quads --baseline-ref efcba402 --check-coverage \
   --output-dir build/subpixel-api
 ```
 
@@ -790,7 +790,7 @@ coverage, an offset viewport, and preservation through Present:
 ```bash
 python3 scripts/test-portable-renderer.py --cases edges
 python3 scripts/test-portable-renderer.py --cases edges \
-  --baseline-ref 8702c8ef --expect-failures
+  --baseline-ref efcba402 --expect-failures
 ```
 
 The pre-repair renderer fails the named top-edge assertion. Local evidence is
@@ -852,7 +852,7 @@ and the private viewport experiments are under `build/laser-sampling-20261014/`;
 ## Legacy OpenGL coverage, October 14, 2026
 
 Disabling `GL_ARB_clip_control` reproduces the pre-repair top-edge failure at
-source checkpoint `da521dcf`. The renderer now stores the logical top at the
+source checkpoint `2ce400b7`. The renderer now stores the logical top at the
 lowest FBO row in this mode. Readback, CPU writes, viewport clears, framebuffer
 audit regions, and presentation use the same mapping. The clip-control path
 keeps its existing orientation.
@@ -890,7 +890,7 @@ python3 scripts/analysis/check-laser-visuals.py \
   --case stage3-keine --legacy-gl --retail \
   --output-dir build/laser-stage3-legacy
 python3 scripts/analysis/probe-subpixel-quads.py \
-  --capture build/laser-quads --legacy-gl --baseline-ref da521dcf --check-coverage \
+  --capture build/laser-quads --legacy-gl --baseline-ref 2ce400b7 --check-coverage \
   --output-dir build/subpixel-legacy-api
 ```
 
@@ -948,7 +948,7 @@ for architecture-specific compiler and package-metadata selection.
 
 The new GCC 12 i386 recorder is SHA-256
 `bd8b148c0ac6a478391ee4c1fea7334ac1f473466418131715cda4e1a900ce40`, with
-build-input hashes pinned to source checkpoint `ed8ff8df`. It includes the
+build-input hashes pinned to source checkpoint `58074e3a`. It includes the
 script-owner, GDI font, surface-filter and standalone ECL sine/cosine repairs.
 ELF32 and fixed-layout ownership checks pass. The extended surface probe
 passes all 640 pinned-D3DX8 API cases, and seven default renderer/FPU contract
@@ -1223,7 +1223,7 @@ python3 scripts/analysis/check-laser-visuals.py \
 
 ### Native main backport image gate
 
-The main backport checkpoint `5dfd5197` has fresh VC7 normal and bugfix links,
+The main backport checkpoint `66af473a` has fresh VC7 normal and bugfix links,
 a cold 1,106-unit exact gate, and passing linked owner/data/callee guards.
 The bugfix executable is SHA-256
 `9e699dd2c596acb090a5d44e9aa32b6c0bb19f0d5e11fe6a0babb0eb1469fd9b`.
@@ -1237,7 +1237,7 @@ Products and linker maps are under
 `build/laser-native-20261014/main-production/`; paired images, state, traces
 and comparisons are under `main-finala-paired/` in that phase directory.
 The capture tools are pinned separately from compiled source checkpoint
-`5dfd5197`. Both owned Wine prefixes and temporary runtimes have been removed;
+`66af473a`. Both owned Wine prefixes and temporary runtimes have been removed;
 the retained paired evidence occupies about 5 MiB. The new main product's
 complete native replay gate and separate retained-evidence verification now
 pass all 108 recordings and 12,311,460 calculations, including all 25 fields,
@@ -1298,7 +1298,7 @@ recorder is SHA-256
 `ee78ef7efa7f9e79bd89f1b82320d266f8d63725eefd0298a4a3b2330b4aca10`.
 Its 390 spawn-input records all agree with retail. All seven Final B laser/VM
 packets now agree, and the beam image errors remain 0.003476–0.144060. The
-final product, built from checkpoint `897decb2`, repeats all 390 input records
+final product, built from checkpoint `108a1183`, repeats all 390 input records
 and seven image/packet checks successfully. Its SHA-256 is
 `e0a57a43520524713b70dbaa38329155fd6ab4a09006869b4f09db8dbcc27649`,
 with provenance under `production-final/`. All 132 recorded build-input hashes
@@ -1358,7 +1358,7 @@ All four pass the unchanged 1.0 beam-region image limit. The retail state file
 is pinned in the committed case manifest to SHA-256
 `53ceaed3e599c88c709c6275325c2169dc165133985dc6b27e8991a9f938386e`.
 Retained-evidence comparison also passes the new case hash, coverage and phase
-checks. The tested x86_64 recorder remains `e0a57a43…`, source `897decb2`.
+checks. The tested x86_64 recorder remains `e0a57a43…`, source `108a1183`.
 Evidence is under `build/laser-extra-20261014/paired/`; the owned temporary
 runtime and Wine prefix are removed, leaving about 4.2 MiB of evidence.
 

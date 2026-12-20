@@ -51,7 +51,7 @@ python3 scripts/test-portable-normalization.py \
 ```
 
 It checks the retail sample, aliased output, the zero/nonzero epsilon boundary,
-and null arguments. Use `--expect-failure` with a candidate built at `0a82c740`
+and null arguments. Use `--expect-failure` with a candidate built at `f58a2b97`
 to reproduce the earlier camera-particle result.
 
 ## Trace the effect pool
@@ -106,7 +106,7 @@ agree with retail, including every slot's active/ID pair and allocation cursor.
 Evidence is under `build/portable-state-20261012/`, including the original
 normalized vectors, pool traces, old-build controls, and `matrix-normalization/`.
 The i386 build passes the same asset-free contracts and ownership checks.
-At `92f9bbb5`, its Border Team recording advances past the repaired failure, then differs
+At `cf25ce53`, its Border Team recording advances past the repaired failure, then differs
 at calculation 60,796, Stage 5 frame 3,789: internal score +4 and four extra
 RNG generations. The subsequent
 [i386 device precision repair](PORTABLE_I386_FLOATING_POINT.md) resolves it.

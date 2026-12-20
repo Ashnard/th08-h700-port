@@ -43,7 +43,7 @@ The command above captures the repaired renderer. To reproduce the original
 XYZ-only `--clip-w-probe` experiment, use its preceding source checkpoint:
 
 ```bash
-git worktree add --detach build/clip-w-investigation 9cf5eae8
+git worktree add --detach build/clip-w-investigation 18e76612
 build/clip-w-investigation/scripts/build-portable-linux.sh x86_64
 python3 build/clip-w-investigation/scripts/analysis/check-stage5-background.py \
   --portable build/clip-w-investigation/build/portable-linux-x86_64/th08-modern \
@@ -68,7 +68,7 @@ fullscreen mismatch observed under Xvfb.
 
 ## Evidence
 
-The 2026-10-12 checkpoint uses source `59e239b4` and portable executable SHA-256
+The 2026-10-12 checkpoint uses source `2460fa19` and portable executable SHA-256
 `cc5e11da46bbdcb237d1b9218992432787aa085db78253112084f01bbcee5d07`.
 This initial checkpoint used the cosmetic boss-name copy bypass. The later
 runtime review also exercises the normal copy path.

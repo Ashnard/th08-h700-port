@@ -84,7 +84,7 @@ input-binding validator rejects the old manifest, and the final-link guard
 rejects the old playable image. Fresh normal/bugfix links and the Linux32
 build/layout check pass. The complete native replay now agrees for all 25
 fields over 132,629 calculations, through its natural exit and all six
-recorded end scores. The repaired source checkpoint is `25c101f9`; playable
+recorded end scores. The repaired source checkpoint is `ae9cf6f5`; playable
 SHA-256 is `3cf82cf0345c9de8f7aed883f144526df6e170c3a08f6e41c800a1b44b04916d`.
 Evidence is under `build/replay-suite/yukari-rng-reference/`,
 `yukari-rng-candidate/`, `matrix-v1/easy-5-b/`, and `matrix-v2/easy-5-b/`.
