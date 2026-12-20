@@ -5,7 +5,7 @@ upstream [N0zoM1z0/th08](https://github.com/N0zoM1z0/th08) native 64-bit Linux p
 plus an optional native Touhou Patch Center English translation layer. The current
 release is **2.0**, based on the Japanese 1.0 beta 3 port (`h700-port`, tag
 `v1.0-beta3`) and upstream tag `v0.2.2-linux-64bit`
-(`18137770b586835af4c5d4fcc7f51497b240e51c`). See [ENGLISH.md](ENGLISH.md) for the
+(`383e318c278b615e1918b8f59726a4427b3bb6af`). See [ENGLISH.md](ENGLISH.md) for the
 translation layer.
 
 The upstream reconstruction itself is unchanged. The H700-specific renderer, input,
