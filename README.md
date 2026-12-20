@@ -1,10 +1,12 @@
 # Touhou 8: Imperishable Night — H700 port
 
-H700 handheld port (`english` branch, release 2.0) for Anbernic H700 devices
+H700 handheld port (`english` branch, release 2.1) for Anbernic H700 devices
 (RG35XX H and related 640×480 H700 models). It builds on the `h700-port` 1.0
 beta 3 port and upstream `N0zoM1z0/th08` tag `v0.2.2-linux-64bit`, and adds an
 optional native Touhou Patch Center English translation layer (no thcrap
-runtime) alongside the native GLES3 H700 renderer.
+runtime) alongside the native GLES3 H700 renderer. Release 2.1 is a targeted
+fix release for replay-name overflow when saving or displaying replays with a
+full 8-character name; all 2.0 features are retained.
 
 ![Touhou 8: Imperishable Night running on H700 in English](screenshots/h700-english.jpg)
 

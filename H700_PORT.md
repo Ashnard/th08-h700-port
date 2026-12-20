@@ -3,7 +3,7 @@
 This branch (`english`) adds an Anbernic H700 / RG35XX H handheld port to the
 upstream [N0zoM1z0/th08](https://github.com/N0zoM1z0/th08) native 64-bit Linux port,
 plus an optional native Touhou Patch Center English translation layer. The current
-release is **2.0**, based on the Japanese 1.0 beta 3 port (`h700-port`, tag
+release is **2.1**, based on the Japanese 1.0 beta 3 port (`h700-port`, tag
 `v1.0-beta3`) and upstream tag `v0.2.2-linux-64bit`
 (`383e318c278b615e1918b8f59726a4427b3bb6af`). See [ENGLISH.md](ENGLISH.md) for the
 translation layer.
@@ -53,7 +53,7 @@ font handling, packaging sources and fixes live in this branch; see
   through the game's normal shutdown.
 - **Launcher support for NextUI's H700 layout.** `Touhou 8.sh` finds
   `/mnt/SDCARD/Emus/h700/PORTS.pak/PortMaster`, checks for the data/font files and
-  keeps gptokeyb2's force-kill hotkey on L3. Clean/test packages include metadata
+  keeps gptokeyb2's force-kill hotkey on L3. Clean packages include metadata
   and `screenshot.jpg` both at root and inside `th08/` so NextUI's `.ports/` layout
   and artwork scan both work.
 - **Optional native English translation layer (2.0).** When an `english/` directory
@@ -73,8 +73,15 @@ font handling, packaging sources and fixes live in this branch; see
   `TitleScreen` optimization are H700 package choices; the default upstream build
   options remain available.
 
-## Changes in 2.0, 1.0 beta 3 and beta 2
+## Changes in 2.1, 2.0, 1.0 beta 3 and beta 2
 
+- **Replay-name overflow fix (2.1).** `ReplayManager::SaveReplay` copies at most
+  8 bytes from the 9-byte result-screen name into the fixed 8-byte
+  `ReplayData::playerName` field (file format unchanged), preventing
+  `__strcpy_chk` aborts when saving a replay with a full 8-character name.
+  Result-screen and title-screen replay list names are displayed with `%8.8s`.
+  The diagnostic build marker is `th08-build: 2.1`; the binary differs from the
+  replay-fix build only in the marker byte and ELF build-id.
 - **English translation layer (2.0).** Optional pre-generated THPatch `lang_en`
   override tree for 32 dialogue files, 12 endings, Music Room comments, 222 spell
   cards (names, owners, two-line comments), menus/options/key-config/bombs/results and
@@ -148,13 +155,14 @@ when the controller is visible to SDL. Physical keyboard `F12+Esc` is also handl
   device-validated. NextUI/BaseOS 1.0 beta 2 was device-tested on an RG35XX H
   (BaseOS/NextUI 1.6.0) and reported working by the user.
 - **The 2.0 English build was device-tested on an RG35XX H under BaseOS/NextUI 1.6.0
-  by the user on 2026-12-19 and reported working.** 1.0 beta 2 was also device-tested
-  and reported working; 2.0 is based on 1.0 beta 3 (direct SDL left-stick movement
-  added to beta 2) and adds the optional English layer. Native audio-isolated
-  Xvfb/Mesa GLES checks verified the English title/menu/options/key-config/Music
-  Room/result screens, translated dialogue (including the longest 73-character line
-  inside the 320 px box), image overlays and the Japanese fallback when `english/` is
-  absent.
+  by the user on 2026-12-19 and reported working; 2.1 adds the replay-name overflow
+  fix on top of that build and updates the diagnostic marker to `th08-build: 2.1`.**
+  1.0 beta 2 was also device-tested and reported working; 2.0 is based on 1.0 beta 3
+  (direct SDL left-stick movement added to beta 2) and adds the optional English
+  layer. Native audio-isolated Xvfb/Mesa GLES checks verified the English
+  title/menu/options/key-config/Music Room/result screens, translated dialogue
+  (including the longest 73-character line inside the 320 px box), image overlays
+  and the Japanese fallback when `english/` is absent.
 
 ## Performance notes and historical experiments
 

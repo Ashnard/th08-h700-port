@@ -1,4 +1,4 @@
-# TH08 English translation (branch `english`, release 2.0)
+# TH08 English translation (branch `english`, release 2.1)
 
 This branch brings the Touhou Patch Center English TH08 translation to the
 native H700 port without requiring thcrap at runtime. It builds on the Japanese
@@ -74,9 +74,9 @@ python3 tools/th08_english.py \
 ```
 
 `--patch-dir` is a snapshot of `thpatch/lang_en` containing `th08/`,
-`stringdefs.js` and `themes.js`. The 2.0 release uses the workspace snapshot of
-2026-12-19 (`th08/` plus `stringdefs.js` and `themes.js`, 96 files under
-`th08/`) from `https://srv.thpatch.net/lang_en/`.
+`stringdefs.js` and `themes.js`. The 2.1 release keeps the same 2.0 workspace
+snapshot dated 2026-12-19 (`th08/` plus `stringdefs.js` and `themes.js`, 96
+files under `th08/`) from `https://srv.thpatch.net/lang_en/`.
 
 What the generator does:
 
@@ -124,6 +124,9 @@ What the generator does:
   the 320 px dialogue box, and the unchanged Japanese title/fallback when
   `english/` is absent. **The 2.0 build was device-tested on an RG35XX H under
   BaseOS/NextUI 1.6.0 by the user on 2026-12-19 and reported working.**
+- Release 2.1 keeps the same English tree, font renderer and text behavior as
+  2.0; it fixes the replay-name overflow crash, bounds replay-name displays,
+  and bumps the diagnostic marker to `th08-build: 2.1`.
 - The muOS/Knulli package is not device-validated.
 
 ## Credits and licensing

@@ -1,18 +1,18 @@
 # Building the H700 aarch64 TH08 port
 
 This describes the build and packaging used for the H700 `th08.aarch64` in release
-2.0 (`english` branch, based on the Japanese 1.0 beta 3 `h700-port` branch). The full
-source is archived from the release tag; no game data (`th08.dat`, `thbgm.dat`) is
-included in the source archive or clean packages. The generated `english/` translation
-tree is also excluded from the source archive; clean packages ship a pre-generated
-copy with attribution/licence notices.
+2.1 (`english` branch, based on the Japanese 1.0 beta 3 `h700-port` branch). The full
+source is archived from the release documentation commit following tag `v2.1`; no game
+data (`th08.dat`, `thbgm.dat`) is included in the source archive or clean packages. The
+generated `english/` translation tree is also excluded from the source archive; clean
+packages ship a pre-generated copy with attribution/licence notices.
 
 ## Upstream base and branch layout
 
 - Upstream: <https://github.com/N0zoM1z0/th08>.
 - Base: tag `v0.2.2-linux-64bit`, commit
   `383e318c278b615e1918b8f59726a4427b3bb6af` on `port/portable-64bit`.
-- H700 branch: `english` (release tag `v2.0`), based on the Japanese 1.0 beta 3
+- H700 branch: `english` (release tag `v2.1`), based on the Japanese 1.0 beta 3
   branch `h700-port` (tag `v1.0-beta3`). Upstream v0.2.2 already
   includes the portable-64bit runtime/state fixes through 2026-11-20 (ECL subroutine
   context copy, runtime-sized resets, LastWord replay label, retail state-ownership
@@ -104,9 +104,12 @@ its contents or stripping symbols.
 
 Release binary verification:
 
-- ELF64 AArch64 PIE, 1,511,088 bytes, SHA-256
-  `50357be827c514ca2c6d3470701c368cfe2e4c704cc2ea1643b76a681d5f7ebf`
+- ELF64 AArch64 PIE, 1,506,968 bytes, SHA-256
+  `cf577367c5f60b195bf805a6a34822a7430916e53bbc29bf31bc65cb642ac61f`
 - max `GLIBC_2.34`
+- 2.1 rebuild: only `src/main.cpp`'s diagnostic marker and the resulting ELF build-id
+  changed relative to the tested 2.0/replay-fix code; the 2.1 package keeps the replay
+  name overflow fix (`4cf0741c1c44ef4bd8912785c7b1c19ce7e36d78`).
 - `NEEDED`: `libfreetype.so.6`, `libSDL2_image-2.0.so.0`, `libSDL2_ttf-2.0.so.0`,
   `libSDL2-2.0.so.0`, `libGLESv2.so.2`, `libm.so.6`, `libc.so.6` (plus the AArch64 ELF
   interpreter); libstdc++/libgcc are static, and there is no Fontconfig dependency.
@@ -117,7 +120,7 @@ aarch64-linux-gnu-readelf -d build-aarch64/th08-modern | grep NEEDED
 aarch64-linux-gnu-objdump -T build-aarch64/th08-modern | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1
 # expected: GLIBC_2.34
 aarch64-linux-gnu-strings build-aarch64/th08-modern | grep 'th08-build:'
-# expected: th08-build: 2.0
+# expected: th08-build: 2.1
 sha256sum build-aarch64/th08-modern
 ```
 
@@ -198,8 +201,7 @@ Clean packages contain `th08.aarch64`, `Touhou 8.sh`, `th08.ini`, `fonts.conf`,
 `port.json`, `gameinfo.xml`, package README and `screenshot.jpg`, with **no**
 `th08.dat`, `thbgm.dat` or MS Gothic. Clean packages also duplicate `README.md`,
 `port.json`, `gameinfo.xml` and `screenshot.jpg` inside `th08/` so NextUI's
-`.ports/<port>/` artwork/metadata scan finds them. Internal test packages include the
-copyrighted `th08.dat` and `thbgm.dat` and must not be redistributed.
+`.ports/<port>/` artwork/metadata scan finds them.
 
 | Package | SDL2 | `th08/libs.aarch64/` |
 |---|---|---|
@@ -236,19 +238,21 @@ reported working. 1.0 beta 3 added direct SDL left-stick movement; 2.0 builds on
 and adds the optional English translation layer. Source review/build/ELF checks and
 audio-isolated native smoke checks pass for 2.0, and **the 2.0 English build was
 device-tested on an RG35XX H under BaseOS/NextUI 1.6.0 by the user on 2026-12-19 and
-reported working**. The muOS/Knulli packages are not device-validated. When reporting
-further device results, include `th08/launch.log`, `th08/log.txt`, whether
-`th08-build: 2.0` appears, D-pad/left-stick behavior, English dialogue/menu behavior
-with `english/` present, Japanese behavior with it removed, replay/practice menu
-behavior, and `modern-crash.txt` if present.
+reported working**. The 2.1 rebuild adds the replay-name overflow fix and updates the
+diagnostic marker to `th08-build: 2.1`; its binary differs from the previous replay-fix
+build only in that marker byte and the ELF build-id. The muOS/Knulli packages are not
+device-validated. When reporting further device results, include `th08/launch.log`,
+`th08/log.txt`, whether `th08-build: 2.1` appears, D-pad/left-stick behavior, English
+dialogue/menu behavior with `english/` present, Japanese behavior with it removed,
+replay/practice menu behavior, and `modern-crash.txt` if present.
 
 ## Source archive and provenance
 
-The release source archive (`th08-2.0-source.tar.gz`) is `git archive` of the `english`
-branch at the release documentation commit following tag `v2.0` (game code is identical
-to tag `v2.0`, which builds on the `h700-port` commits/tag `v1.0-beta3` and retains
-upstream history/tag `v0.2.2-linux-64bit`). The source archive does not contain the
-generated `english/` tree. The exact source commit and hashes are recorded in
+The release source archive (`th08-2.1-source.tar.gz`) is `git archive` of the `english`
+branch at the release documentation commit following tag `v2.1` (game code is tag
+`v2.1`, which builds on the `h700-port` commits/tag `v1.0-beta3` and retains upstream
+history/tag `v0.2.2-linux-64bit`). The source archive does not contain the generated
+`english/` tree. The exact source commit and hashes are recorded in
 `licenses/SOURCE.txt`, `VERSION` and `SHA256SUMS.txt` in the release folder.
 `tools/build_th08_h700_docker.sh` in the workspace wraps the same Ubuntu 22.04
 cross-build for Docker (pass `TH08_H700_BUILD_DIR` to choose an output directory; it
