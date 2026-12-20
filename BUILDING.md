@@ -148,6 +148,20 @@ first-load phase is frame-gated, so it takes about 30–40 seconds even under Xv
 screenshot at ~42 s shows the attract/gameplay scene. The packaged clean NextUI and
 muOS zips contain no game data.
 
+## Diagnostic environment variables (native builds)
+
+The GLES backend and frame loop keep several diagnostic switches:
+
+- `TH08_GLES_TRACE=1` — logs every present enter/exit to stderr.
+- `TH08_GLES_DUMP=<present_count>` — writes the 640×480 FBO as a PPM to
+  `/tmp/th08-gles.ppm` at that present.
+- `TH08_GLES_DUMP_DEFAULT=1` — writes the default framebuffer to
+  `/tmp/th08-gles-default.ppm` at present 30.
+- `TH08_GLES_NO_BLIT=1` — bypasses the `glBlitFramebuffer` present path and uses the
+  compatibility fullscreen-quad fallback.
+- `TH08_FRAME_PROFILE=1` — prints rolling 60-frame `calc`/`draw`/`present` millisecond
+  averages to stderr.
+
 ## Runtime packaging
 
 Clean packages contain `th08.aarch64`, `Touhou 8.sh`, `th08.ini`, `fonts.conf`,
@@ -181,8 +195,9 @@ Back+Start or F12+Esc when SDL sees the controller. A clean exit writes
 
 ## Device target and validation status
 
-Device used for previous H700 builds/tests: Anbernic RG35XX H, Allwinner H700,
-Mali-G31 MP2, 1 GB RAM, 640×480, BaseOS/NextUI (glibc 2.34+), SDL2 `mali` driver.
+Device used for previous H700 builds/tests: Anbernic RG35XX H, Allwinner H700
+(4× Cortex-A53 up to 1.5 GHz), Mali-G31 MP2, 1 GB LPDDR4, 640×480, BaseOS/NextUI
+(glibc 2.34+), SDL2 `mali` driver.
 The 1.0-beta 1 build was device-tested on NextUI 1.6.0 for boot, renderer, BGM, input,
 normal-stage gameplay and clean exit, but had the replay/practice crash and the
 Fontconfig dependency described in the 1.0-beta notes.

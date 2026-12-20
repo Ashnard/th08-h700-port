@@ -16,7 +16,15 @@ font handling, packaging sources and fixes live in this branch; see
   desktop-OpenGL compatibility backend remains unchanged for non-GLES3 builds.
   The GLES path renders at 640×480 into an FBO and presents with an upright
   `glBlitFramebuffer` (or the tagged-quad fallback), letterboxing to a 4:3 image on
-  non-4:3 drawables.
+  non-4:3 drawables. The compatibility layer collects TH08's CPU-transformed
+  immediate-mode calls into a streaming VBO/VAO drawn by one GLSL ES 3.00 shader and
+  emulates the used fixed-function state: texture-stage RGB/alpha select/modulate/replace
+  and texture factor, alpha test, linear vertex fog, texture filtering/wrap (clamped to
+  `GL_CLAMP_TO_EDGE` on ES) and blend/depth/scissor/viewport.
+  `GlesCompat::Shutdown()` deletes the shader program, VAO and VBO
+  before `LinuxDevice` deletes its SDL GL context, so SDL context recreation on the
+  device initializes fresh objects instead of reusing stale GL names (the first device
+  test hit `GL_INVALID_VALUE` on every draw after the context transition).
 - **Tracked GL state safety.** GLES has no `glPushAttrib`/`glPopAttrib`; the
   compatibility helpers are no-ops. `FlushBackbuffer` and `Present` now snapshot and
   restore `GlesCompat::State` instead of leaving `GL_REPLACE`, disabled alpha/fog or
@@ -119,6 +127,22 @@ when the controller is visible to SDL. Physical keyboard `F12+Esc` is also handl
 - **Device validation of the new 1.0 beta 3 binary is pending.** Beta 3 adds direct
   SDL left-stick movement to the 1.0 beta 2 build; the replay/practice fix, Fontconfig
   removal, GL state restore and upstream v0.2.2 sync remain included.
+
+## Performance notes and historical experiments
+
+- Measured 0.9b profile on RG35XX H: stable gameplay `calc≈2.5 ms`, `draw≈4 ms`,
+  `present≈10 ms`; the menu was similar (`calc≈1.5 ms`, `draw≈3 ms`, `present≈11 ms`).
+  `present` is dominated by the ~16.7 ms vsync wait rather than GPU work, and dense
+  frames exceeded 16.7 ms by only a few ms; the initial loading transition showed
+  `draw≈20–32 ms`.
+- A `SDL_GL_SetSwapInterval(0)` experiment (`TH08_GLES_NO_VSYNC=1`, 0.9c) did not reduce
+  present/swap time on this Mali/SDL stack, so it was reverted and is not present in
+  current builds.
+- A decompressed-PBG disk cache (`th08/cache`) and a preload-budget experiment (up to 8
+  `ServicePreloadedAnims` entries per frame via `TH08_PRELOAD_BUDGET`, 0.9d/0.9e) were
+  tested and reverted: loading is frame-gated (one ANM entry per frame, with `PreloadAnm`
+  sleeping waiting for it) and per-entry work dominates, so neither changed the ~30–40 s
+  load. Current releases do not include the cache, preload budget or no-vsync code.
 
 ## Credits and licence
 
