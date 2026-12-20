@@ -254,7 +254,8 @@ Create `releases/th08-<version>/` containing:
     and inside `th08/`, and the bundled libraries.
 - Local-only test packages: `th08-nextui-test.zip`, `th08-muos-test.zip` with
   game `th08.dat`, WAV `thbgm.dat`, English tree, Noto and libraries; explicit
-  `DO NOT REDISTRIBUTE` warnings. Never publish.
+  `DO NOT REDISTRIBUTE` warnings. Keep them **outside** `releases/` (outside the
+  release/upload tree); never publish or put them in a release folder.
 - `th08-<version>-source.tar.gz`: `git archive` of the release tag or
   documented branch docs commit (game code identical to tag); no game data,
   generated `english/` tree or build products.
@@ -271,6 +272,8 @@ Verification checklist:
 - [ ] Licences/attribution notices, `SOURCE.txt`, metadata (`port.json`,
       `gameinfo.xml`), README warnings, `VERSION`, 640×480 screenshot and
       `SHA256SUMS.txt` are valid.
+- [ ] Release folder contains no `*-test.zip` local-only packages and no
+      original game data/exe/BGM/MS Gothic; test packages live outside `releases/`.
 - [ ] Earlier release folders (`th08-0.8`, `th08-1.0-beta`, `1.0-beta2`,
       `1.0-beta3`) remain untouched and match their own `SHA256SUMS.txt`.
 - [ ] Repo working tree clean at expected commit; tag `v2.0` and refreshed
