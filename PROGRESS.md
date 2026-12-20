@@ -9,7 +9,8 @@
   (`3361593c0d0329de8a96c02924fd6916e670046f`, code commit
   `8315933ce61b98c750a803ea22658bfb8ba68062`; replay-name fix commit
   `4cf0741c1c44ef4bd8912785c7b1c19ce7e36d78`); release source archive is from
-  the release documentation commit following tag `v2.1`. Upstream base:
+  release documentation commit `79fce0d31e62727be20b3185907d0f26aceb2c45`
+  following tag `v2.1`. Upstream base:
   `N0zoM1z0/th08` tag `v0.2.2-linux-64bit`
   (`383e318c278b615e1918b8f59726a4427b3bb6af`); Japanese baseline `h700-port`
   tag `v1.0-beta3`.

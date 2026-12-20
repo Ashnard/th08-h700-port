@@ -10,9 +10,9 @@ Current release: **2.1 English** — workspace folder `releases/th08-2.1/`.
   tag `v1.0-beta3`.
 - Earlier releases: `releases/th08-0.8/`, `1.0-beta/`, `1.0-beta2/`,
   `1.0-beta3/` and `releases/th08-2.0/` (kept unchanged).
-- Source archive: `th08-2.1-source.tar.gz` from `english` at the release
-  documentation commit following tag `v2.1` (no game data or generated
-  `english/` tree).
+- Source archive: `th08-2.1-source.tar.gz` from `english` at release
+  documentation commit `79fce0d31e62727be20b3185907d0f26aceb2c45` following tag
+  `v2.1` (no game data or generated `english/` tree).
 - Release binary: `th08.aarch64`, 1,506,968 bytes, ELF64 AArch64 PIE, max
   `GLIBC_2.34`, marker `th08-build: 2.1`, SHA-256
   `cf577367c5f60b195bf805a6a34822a7430916e53bbc29bf31bc65cb642ac61f`.

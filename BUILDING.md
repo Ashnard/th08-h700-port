@@ -249,7 +249,8 @@ replay/practice menu behavior, and `modern-crash.txt` if present.
 ## Source archive and provenance
 
 The release source archive (`th08-2.1-source.tar.gz`) is `git archive` of the `english`
-branch at the release documentation commit following tag `v2.1` (game code is tag
+branch at release documentation commit
+`79fce0d31e62727be20b3185907d0f26aceb2c45` following tag `v2.1` (game code is tag
 `v2.1`, which builds on the `h700-port` commits/tag `v1.0-beta3` and retains upstream
 history/tag `v0.2.2-linux-64bit`). The source archive does not contain the generated
 `english/` tree. The exact source commit and hashes are recorded in

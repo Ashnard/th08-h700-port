@@ -1,5 +1,10 @@
 # H700 handheld port (Touhou 8: Imperishable Night)
 
+Release source archive: `th08-2.1-source.tar.gz` (`git archive` of the `english`
+branch at release documentation commit
+`79fce0d31e62727be20b3185907d0f26aceb2c45` following tag `v2.1`; game code is
+tag `v2.1`, no game data or generated `english/` tree).
+
 This branch (`english`) adds an Anbernic H700 / RG35XX H handheld port to the
 upstream [N0zoM1z0/th08](https://github.com/N0zoM1z0/th08) native 64-bit Linux port,
 plus an optional native Touhou Patch Center English translation layer. The current
