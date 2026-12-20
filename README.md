@@ -9,7 +9,10 @@
 > `v0.2.2-linux-64bit`. See
 > [ENGLISH.md](ENGLISH.md), [H700_PORT.md](H700_PORT.md) and
 > [BUILDING.md](BUILDING.md) for the H700 port, English translation and
-> build/package instructions. The reconstruction documentation below is upstream's.
+> build/package instructions. [RELEASE.md](RELEASE.md) covers release
+> requirements, install/update, build/test, verification and device-transfer
+> steps, and [PROGRESS.md](PROGRESS.md) tracks validation history and current
+> status. The reconstruction documentation below is upstream's.
 
 Agent workflow: follow the highest-priority requirements in [AGENTS.md](AGENTS.md). Use affected exact checks and searchable Markdown knowledge; ordinary notes do not require full CI or replay.
 
