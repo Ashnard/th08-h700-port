@@ -4827,7 +4827,7 @@ Result: `scripts/check-semantic-protocols.py` now verifies the exact value sets
 and decoder coverage for the primary and secondary streams, rejects numeric
 dispatch/writer regressions on those surfaces, and protects the newly closed
 UI/gameplay state protocols.  The reusable lesson is recorded in
-`.agents/skills/th08-semantic/SKILL.md`: a protocol audit must continue through
+`SEMANTIC_PLAYBOOK.md`: a protocol audit must continue through
 operand selectors, sibling streams, mode selectors, and replay flags, while
 leaving ambiguous assets and numeric quantities honestly numeric.
 
@@ -4920,7 +4920,7 @@ boundaries for direct literals, C-style casts, and `static_cast`, while keeping
 runtime packet fields and calculated indices valid.  A focused regression test
 covers all accepted and rejected forms.  It also pins `SoundIdx` values 0..45,
 `ScreenEffectType` values 0..7, and all eight screen-effect dispatcher cases.
-The same rule is recorded in `.agents/skills/th08-semantic/SKILL.md` for later
+The same rule is recorded in `SEMANTIC_PLAYBOOK.md` for later
 reconstructions.
 
 VC7 oracle: before and after the substitutions, the accepted units configured
