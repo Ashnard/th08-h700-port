@@ -1,18 +1,63 @@
 # 東方永夜抄 ～ Imperishable Night
 
 
-> **H700 handheld port (branch `english`, release 2.0):** this branch builds on the
-> `h700-port` 1.0 beta 3 port and adds an optional native Touhou Patch Center English
-> translation layer (`english/` override tree, no thcrap runtime) alongside the native
-> GLES3 H700 renderer, cached fonts/input, D-pad plus left-stick movement, packaging
-> sources and the replay/practice crash fix on top of upstream tag
-> `v0.2.2-linux-64bit`. See
-> [ENGLISH.md](ENGLISH.md), [H700_PORT.md](H700_PORT.md) and
-> [BUILDING.md](BUILDING.md) for the H700 port, English translation and
-> build/package instructions. [RELEASE.md](RELEASE.md) covers release
-> requirements, install/update, build/test, verification and device-transfer
-> steps, and [PROGRESS.md](PROGRESS.md) tracks validation history and current
-> status. The reconstruction documentation below is upstream's.
+## H700 handheld port (branch `english`, release 2.0)
+
+This branch builds on the `h700-port` 1.0 beta 3 port and adds an optional native
+Touhou Patch Center English translation layer (`english/` override tree, no
+thcrap runtime) alongside the native GLES3 H700 renderer, cached fonts/input,
+D-pad plus left-stick movement, packaging sources and the replay/practice crash
+fix on top of upstream tag `v0.2.2-linux-64bit`.
+
+### What you need to bring
+
+- Your own Japanese **Touhou 8 v1.00d** game data: copy `th08.dat` and
+  `thbgm.dat` into the `th08/` game folder.
+- Do **not** copy the original `th08.exe`; it is not needed at runtime.
+- Use the clean package for your platform: `th08-nextui.zip` (NextUI / BaseOS)
+  or `th08-muos.zip` (muOS / Knulli). Clean packages do **not** include game
+  data, music or MS Gothic. Internal `*-test.zip` packages are local-only test
+  builds and are not distributed.
+- Bundled font: `fonts/NotoSansJP-Regular.ttf` (SIL OFL 1.1). An optional
+  `fonts/msgothic.ttc` takes priority for the Japanese path. No Fontconfig
+  runtime library is required.
+
+English is enabled by the bundled `english/` folder in the clean package. Delete
+or rename `th08/english/` to play with the original Japanese text/resources; no
+rebuild is needed and no thcrap runtime is required. Keep the licence notices in
+`th08/licenses/` when redistributing.
+
+### Setup on NextUI / BaseOS
+
+1. Download the clean **`th08-nextui.zip`** package.
+2. Extract `Touhou 8.sh` and the `th08/` folder into
+   `Roms/Ports (PORTS)/.ports/` (giving `.ports/Touhou 8.sh` and
+   `.ports/th08/`).
+3. Copy `Touhou 8.sh` to `Roms/Ports (PORTS)/Touhou 8.sh` so it appears in the
+   Ports menu.
+4. Copy your own Japanese v1.00d `th08.dat` and `thbgm.dat` into
+   `Roms/Ports (PORTS)/.ports/th08/`.
+5. Launch **Touhou 8** from the Ports menu. Keep `english/` for English or
+   delete/rename it for Japanese.
+
+### Setup on muOS / Knulli
+
+1. Download the clean **`th08-muos.zip`** package (bundles the KMSDRM/Wayland
+   SDL2 stack).
+2. Copy `Touhou 8.sh` to `/roms/ports/`.
+3. Copy the contents of `th08/` into `/roms/ports/th08/`.
+4. Copy `th08.dat` and `thbgm.dat` into `/roms/ports/th08/`.
+5. Launch **Touhou 8** from the Ports menu. The muOS/Knulli package is not
+   device-validated; delete/rename `th08/english/` for Japanese.
+
+More documentation: [RELEASE.md](RELEASE.md) (release notes/changelog),
+[PROGRESS.md](PROGRESS.md) (validation history), [BUILDING.md](BUILDING.md)
+(build steps), [ENGLISH.md](ENGLISH.md) (translation layer/generator),
+[H700_PORT.md](H700_PORT.md) (port features/history).
+
+The upstream reconstruction documentation follows below.
+
+---
 
 Agent workflow: follow the highest-priority requirements in [AGENTS.md](AGENTS.md). Use affected exact checks and searchable Markdown knowledge; ordinary notes do not require full CI or replay.
 
