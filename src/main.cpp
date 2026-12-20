@@ -111,7 +111,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR pCmdLine
     renderResult = RENDER_RESULT_KEEP_RUNNING;
 
 #ifdef TH08_MODERN_PORT
-    fprintf(stderr, "th08-build: 2.0\n");
+    fprintf(stderr, "th08-build: 2.1\n");
     fflush(stderr);
     modern::InstallCrashReporter();
     if (!modern::ConfigureDataDirectory())
