@@ -3,7 +3,7 @@
 This branch (`h700-port`) adds an Anbernic H700 / RG35XX H handheld port to the
 upstream [N0zoM1z0/th08](https://github.com/N0zoM1z0/th08) native 64-bit Linux port.
 The current release is **1.0 beta 3**, based on upstream tag `v0.2.2-linux-64bit`
-(`18137770b586835af4c5d4fcc7f51497b240e51c`).
+(`383e318c278b615e1918b8f59726a4427b3bb6af`).
 
 The upstream reconstruction itself is unchanged. The H700-specific renderer, input,
 font handling, packaging sources and fixes live in this branch; see

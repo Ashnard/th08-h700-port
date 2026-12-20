@@ -8,13 +8,13 @@ game data (`th08.dat`, `thbgm.dat`) is included in the source archive or clean p
 
 - Upstream: <https://github.com/N0zoM1z0/th08>.
 - Base: tag `v0.2.2-linux-64bit`, commit
-  `18137770b586835af4c5d4fcc7f51497b240e51c` on `port/portable-64bit`.
+  `383e318c278b615e1918b8f59726a4427b3bb6af` on `port/portable-64bit`.
 - H700 branch: `h700-port` (release tag `v1.0-beta3`). Upstream v0.2.2 already
   includes the portable-64bit runtime/state fixes through 2026-11-20 (ECL subroutine
   context copy, runtime-sized resets, LastWord replay label, retail state-ownership
   sync, literal repairs, etc.). The H700 branch adds the native GLES3 backend,
   font/input/performance work, packaging sources and the 1.0-beta2/beta3 fixes on top.
-- The original 1.0-beta H700 snapshot was based on upstream `02ff72f` (2026-10-15);
+- The original 1.0-beta H700 snapshot was based on upstream `65b0a06` (2026-10-15);
   the beta 2 branch was rebased onto `v0.2.2-linux-64bit` so those upstream fixes are
   present in the packaged binary.
 
