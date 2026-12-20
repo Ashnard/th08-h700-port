@@ -22,7 +22,7 @@ clock carry, replay labels, practice serialization, and total continues
 to their retail fields. The port's i386 build still uses its existing
 linker script for the remaining fixed-address owners.
 
-On `633e81ee`, a cold VC7 build matched all 1,106 accepted units.
+On `2f67c31d`, a cold VC7 build matched all 1,106 accepted units.
 The normal PE and its map pass the four initialized-data contracts and
 confirm the nine corrected GameManager operands. The i386 Linux build
 passes its layout check and reaches the Stage 5 demo.
@@ -5017,7 +5017,7 @@ context-copy repair in PR #34. The target is the hash-attested Japanese TH08
 state-transition results are recorded in the
 [layout audit](PORTABLE_LAYOUT_AUDIT.md).
 
-At implementation checkpoint `9adebf5c1b203a7042cc7df9c6eddb9bd38ca025`,
+At implementation checkpoint `7c341e8774fa86b5fcc20ba9271faa8816070db3`,
 seven reset calls use their actual object/member extents:
 `EffectManager::ResetEffects @ 0x00425410`,
 `BulletManager::RemoveAllBullets @ 0x00430830` (both arms),

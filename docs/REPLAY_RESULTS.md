@@ -29,7 +29,7 @@ identities, completion records, saved reports, and suite ledgers.
 
 ### Refresh after spell-background ownership repair
 
-The native owner-repair checkpoint `096c5a87` passes the full 108-recording
+The native owner-repair checkpoint `f1be964c` passes the full 108-recording
 corpus again: 12,311,460 calculations agree on all 25 fields, stage-end scores,
 fingerprints and natural exits. Retained-evidence verification also passes.
 Its fresh VC7 bugfix product is SHA-256
@@ -39,7 +39,7 @@ references, clock rate 128, no rasterization and ptrace observations. Evidence
 is under `build/laser-native-20261014/full-state128/`; owned runtimes and the
 shared Wine prefix have been removed.
 
-The main backport checkpoint `5dfd5197` also has fresh normal/bugfix links and
+The main backport checkpoint `66af473a` also has fresh normal/bugfix links and
 a passing cold 1,106-unit gate. Its new bugfix product
 `9e699dd2c596acb090a5d44e9aa32b6c0bb19f0d5e11fe6a0babb0eb1469fd9b`
 passes five fresh paired Final A images with `csmt=0`: complete playfields are
@@ -54,7 +54,7 @@ ptrace observer. Evidence is under
 owned Wine prefix are removed.
 
 The main backport is merged in
-[PR #31](https://github.com/N0zoM1z0/th08/pull/31), checkpoint `08c7f00f`.
+[PR #31](https://github.com/N0zoM1z0/th08/pull/31), checkpoint `65376451`.
 
 The [laser investigation](PORTABLE_LASER_VISUALS.md) records the visual
 reproduction, canonical field ownership and image comparisons. Its latest
@@ -64,7 +64,7 @@ selected images. Its GCC 8 x86_64 product, SHA-256
 passes all 108 recordings and 12,311,460 calculations with a separate
 retained-evidence pass. This refresh uses fresh serial candidate processes,
 validated retail references and the compiled recorder without rasterization.
-Source checkpoint is `183cd755`; evidence is under
+Source checkpoint is `5d495d2c`; evidence is under
 `build/surface-filter-repair-20261014/x64-suite/`. The added Final B image
 samples exposed a one-ULP laser-origin difference at frame 8,400 in fields
 outside the gameplay trace. The subsequent ECL sine/cosine repair passes all
@@ -75,7 +75,7 @@ Earlier portable full-corpus results remain tied to the products listed below.
 
 The subsequent ECL-repaired x86_64 product, SHA-256
 `e0a57a43520524713b70dbaa38329155fd6ab4a09006869b4f09db8dbcc27649`,
-source `897decb2`, passes all 108 recordings and its separate retained-evidence
+source `108a1183`, passes all 108 recordings and its separate retained-evidence
 verification: 12,311,460 calculations agree on all 25 fields, recorded
 stage-end scores, published fingerprints and natural exits. All temporary
 runtimes are removed; the 108 equal traces share validated reference storage.
@@ -85,7 +85,7 @@ Evidence is under `build/laser-spawn-origin-20261014/x64-suite/` and
 
 The refreshed GCC 12 i386 product, SHA-256
 `bd8b148c0ac6a478391ee4c1fea7334ac1f473466418131715cda4e1a900ce40`,
-source `ed8ff8df`, also passes all 108 recordings and a separate
+source `58074e3a`, also passes all 108 recordings and a separate
 `--verify-only` pass: 12,311,460 calculations agree on all 25 fields,
 recorded stage-end scores, published fingerprints and natural exits. The
 runner launches fresh serial candidate processes against validated retail
@@ -230,11 +230,11 @@ The target is Japanese 1.00d, size 840,704 bytes. SHA-256 identities:
 | Portable compiled observer source | `6f63f7d77ba942d6dafd001823606f4ee7efde89a276238fa92da6ffee1b3500` |
 | External replay schema file | `363345e2167257b5c04a52d35565aca2c4658432bfa1bf462f4c2c7b1586835b` |
 
-The native cold captures identify clean source `c47cc97a`; its repairs were
-already present at `25c101f9`. Both portable artifacts were built during work
-on top of `92f9bbb5`, with a dirty source tree. Their provenance records pin
+The native cold captures identify clean source `107194d3`; its repairs were
+already present at `ae9cf6f5`. Both portable artifacts were built during work
+on top of `cf25ce53`, with a dirty source tree. Their provenance records pin
 the relevant build, observer, and repaired source files by hash and attest
-those files against committed checkpoint `af9cb1d3`, using the repository's
+those files against committed checkpoint `2f16fd79`, using the repository's
 checkout line endings. The artifact hashes above identify the binaries actually
 exercised.
 

@@ -60,7 +60,7 @@ The preceding source checkpoint reproduces both vector failures:
 
 ```bash
 python3 scripts/test-portable-math.py \
-  --baseline-ref 687c29e8 --expect-failures
+  --baseline-ref 56dca306 --expect-failures
 ```
 
 An ELF built at that checkpoint also reproduces the wrong `VectorAngle` bit

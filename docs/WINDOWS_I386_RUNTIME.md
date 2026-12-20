@@ -171,7 +171,7 @@ after an owner, header, compiler-profile, or link-graph change.
 
 ### Completed checkpoint identities
 
-The completed pass used the source checkpoint at commit `318fec8b` plus the
+The completed pass used the source checkpoint at commit `8f5de30f` plus the
 documentation-only closure that follows it. These hashes make later runtime
 reports attributable; they are not release downloads:
 

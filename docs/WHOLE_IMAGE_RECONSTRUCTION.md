@@ -3,7 +3,7 @@
 This reference preserves the whole-image observations and ownership case
 studies previously collected in [KNOWLEDGE_BASE.md](KNOWLEDGE_BASE.md).
 The recorded text comes from the documentation checkpoint before this split
-([`d2a00f4acb4a`](https://github.com/N0zoM1z0/th08/commit/d2a00f4acb4a)).
+([`079116badd3b`](https://github.com/N0zoM1z0/th08/commit/079116badd3b)).
 Measurements, owner names, and words such as “current” or “final” in those
 cases describe their investigation checkpoints. Use the
 [current handoff](RE_HANDOFF.md), live ledgers, and

@@ -4,14 +4,14 @@ Tracked in [issue #35](https://github.com/N0zoM1z0/th08/issues/35), including
 an English findings record, the complete diagnostic and repair checklists.
 
 The initial audit of `port/portable-64bit` at
-`27adcb61a744c29afb121561fb4e277aa1818ef0` found five remaining defect
+`6672145ada994bb0af4d3ccc5cc00591a9cbb3ae` found five remaining defect
 families: seven runtime reset calls still use their i386 byte counts, and ECL
 opcode 169 still reads a runtime member through its i386 offset. The findings
 below describe that original baseline; the repair checkpoint follows.
 
 ## Repair checkpoint
 
-Implementation checkpoint `9adebf5c1b203a7042cc7df9c6eddb9bd38ca025` on
+Implementation checkpoint `7c341e8774fa86b5fcc20ba9271faa8816070db3` on
 `fix/portable-layout-resets` replaces all seven reset lengths with the actual
 object/member `sizeof`. Opcode 169 retains its accepted byte-view expression
 tree but derives the offset with `offsetof(Enemy, position)`; the original
@@ -63,7 +63,7 @@ python3 scripts/test-portable-layout.py \
   --candidate build/portable-linux-x86_64/th08-modern
 ```
 
-To repeat the negative control, build baseline `27adcb61` in an isolated
+To repeat the negative control, build baseline `6672145a` in an isolated
 worktree and pass that product with `--expect-baseline`. The manual Linux
 workflow contains the corresponding i386 container build and GDB checks.
 
@@ -185,7 +185,7 @@ tests were not run for this read-only audit.
 
 ## Reproduction and provenance
 
-The audit used baseline `27adcb61`; the tested product SHA-256 was
+The audit used baseline `6672145a`; the tested product SHA-256 was
 `65e497660ae951e28d430c63a6eed87eb45d7d9dedbb49ebc50bb3a21e59ec0f`.
 
 The [asset-free GDB diagnostic](../scripts/gdb/portable-layout-audit.gdb)

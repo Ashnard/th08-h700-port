@@ -39,7 +39,7 @@ in extended precision and downward rounding, then checks both the default
 device behavior and explicit preservation. A 64-bit executable reports this
 x87 contract as skipped.
 
-Use `--baseline-ref 92f9bbb5 --expect-failures` in the same i386 environment to
+Use `--baseline-ref cf25ce53 --expect-failures` in the same i386 environment to
 reproduce the missing precision switch. The existing pixel contracts retain
 their default selection: locks, perspective, clipping, and fog.
 

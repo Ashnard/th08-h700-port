@@ -89,7 +89,7 @@ Exercise the OpenGL 2.1 path without clip control:
 ```bash
 python3 scripts/test-portable-renderer.py --legacy-gl
 python3 scripts/test-portable-renderer.py --legacy-gl \
-  --baseline-ref da521dcf --cases edges --expect-failures \
+  --baseline-ref 2ce400b7 --cases edges --expect-failures \
   --output-dir build/portable-renderer-legacy-baseline
 ```
 
@@ -106,7 +106,7 @@ Confirm the tests detect the preceding defects:
 
 ```bash
 python3 scripts/test-portable-renderer.py \
-  --baseline-ref 9cf5eae8 --expect-failures \
+  --baseline-ref 18e76612 --expect-failures \
   --output-dir build/portable-renderer-baseline
 ```
 

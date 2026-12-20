@@ -2,7 +2,7 @@
 
 Current release: **2.0 English** — workspace folder `releases/th08-2.0/`.
 - Repository: branch `english`; annotated tag `v2.0`
-  (`64ae2cc5b0398fe06db59a9bb57de77538f7bf83`, code commit
+  (`50125b81cdbe45504a4121503d932532059ed682`, code commit
   `09bd1dbc444d3173d1bdd4bfeae8a8ac29543110`); release source archive commit
   `d3082c2658e888cc04e21ac43c16a4d4c56f1b84` (game code identical to tag
   `v2.0`; later branch commits are documentation-only).

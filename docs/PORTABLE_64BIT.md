@@ -269,7 +269,7 @@ Use [PORTABLE_REPLAY_TESTING.md](PORTABLE_REPLAY_TESTING.md) for the complete
 portable state gate and [PORTABLE_VECTOR_PRECISION.md](PORTABLE_VECTOR_PRECISION.md)
 for the Stage 4A math-overload repair found by that gate.
 
-The 2026-10-12 run at source commit `2c253eb2` passed all six windows, with
+The 2026-10-12 run at source commit `e731fc87` passed all six windows, with
 5,231 samples. Fresh x86_64 ownership checks, normal and AddressSanitizer
 60-second smoke runs, and repository CI also passed. The merged source retained
 all 1,106 accepted VC7 units after a cold build and passed fresh normal/bugfix

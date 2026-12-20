@@ -6,7 +6,7 @@
   releases `th08-0.8`, `th08-1.0-beta`, `th08-1.0-beta2` (user-tested working on
   RG35XX H / NextUI 1.6.0) and `th08-1.0-beta3` remain unchanged.
 - **Repository:** branch `english`; annotated tag `v2.0`
-  (`64ae2cc5b0398fe06db59a9bb57de77538f7bf83`, code commit
+  (`50125b81cdbe45504a4121503d932532059ed682`, code commit
   `09bd1dbc444d3173d1bdd4bfeae8a8ac29543110`); release source archive is from
   documentation commit `d3082c2658e888cc04e21ac43c16a4d4c56f1b84` (game code
   identical to tag `v2.0`; later branch commits are docs-only). Upstream base:

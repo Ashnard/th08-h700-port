@@ -63,7 +63,7 @@ For retail, use `scripts/capture-replay.py` with the same replay and archives,
 --watch-enemy 1`. The [native procedure](REPLAY_TESTING.md) describes the
 remaining arguments. Both tools write `enemy-motion.jsonl` with the same
 field names and exact float bits. Compare records by `(stage, frame)`.
-A candidate built at `92f9bbb5` reproduces the first motion difference at
+A candidate built at `cf25ce53` reproduces the first motion difference at
 frame 5,573 and the later replay difference at frame 6,825.
 
 To inspect a bounded RNG window, use `--watch-rng --detail-stage 1

@@ -21,7 +21,7 @@ natural C++ probes for review and reproduction. Associated scripts live under
 
 ## Historical intermediate baseline
 
-As of `a553062 gpt-web: align runecl context selection flow`:
+As of `9e68896 gpt-web: align runecl context selection flow`:
 
 ```text
 scripts/analysis/historical/runecl-score-shape.py --object build/probes/EclRun.obj
@@ -468,7 +468,7 @@ The reusable hard gate for every candidate is all of:
 
 Never trust a selector's saved score without a fresh rebuild followed by
 `scripts/analysis/historical/runecl-score-shape.py`. The source was restored to the last independently
-verified shape-zero state (`5cf06a4` source shape), where the fresh strict scorer
+verified shape-zero state (`358f789` source shape), where the fresh strict scorer
 reports 2727 mismatching authored bytes. The later raw-branch experiments remain
 useful allocator evidence, but their source changes must be re-tested under the
 full gate before reuse.
@@ -586,7 +586,7 @@ change semantic (no padding) is:
   it for the recovered `+0x230`, `+8`, and `+6` accesses, while loading the
   current instruction and `+0x220` field through the current-context pointer.
 
-On the `a3c78da` 2562-diff full-shape baseline this combined tail change closes
+On the `8231cdf` 2562-diff full-shape baseline this combined tail change closes
 opcode 3's handler span exactly by itself: physical, positive, and absolute
 handler deltas all remain zero.  Whole-function relocation-replayed strict diff
 drops from 2562 to 2189, a 373-byte improvement.
@@ -759,7 +759,7 @@ with the physical predecessor rather than forced locally.
 
 ## Early low-opcode phase chain: byte-identical predecessor AST still matters
 
-On the `3c6fc21` full-shape baseline, relocation-replayed strict diff was 1663.
+On the `85ea6cd` full-shape baseline, relocation-replayed strict diff was 1663.
 The first nonzero physical handler was opcode 2 even though opcode 1's emitted
 bytes were already exact.  The cause was not opcode 2's timer receiver type:
 seven equivalent `EnemyEclContext`/`ZunTimer` pointer/member spellings and a
@@ -1059,7 +1059,7 @@ f32 angle;
 f32 magnitude;
 ```
 
-Applied by itself on the `4e49929` baseline, this preserves exact RunEcl extent
+Applied by itself on the `4b88ec3` baseline, this preserves exact RunEcl extent
 and all handler spans while reducing relocation-replayed formal byte mismatch
 **820 -> 811**.  It also moves opcode 38/39's shared local homes onto the target
 offsets.
@@ -1073,7 +1073,7 @@ compiler-supported ordering mechanism when the target proves a fixed layout.
 
 ## Opcodes 34 and 37: source-correct raw branches form a paired VC7 phase toggle
 
-On the `f162248` baseline the relocation-replayed strict diff was 811 and the
+On the `9d522e0` baseline the relocation-replayed strict diff was 811 and the
 first authored mismatch was opcode 34.  Target opcode 34 has four conditional
 float reads whose unresolved arms are raw dword copies, and calls the project
 `VectorAngle` helper at 0x0040C7B0.  The source-correct direct expression is the

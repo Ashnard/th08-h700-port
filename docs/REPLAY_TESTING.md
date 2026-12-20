@@ -220,7 +220,7 @@ do not affect it. `comparison.json` prints both fingerprints.
 The first full-route checkpoint used Ubuntu 24.04 on WSL2 x86-64, Wine 9.0,
 Mesa llvmpipe 25.2.8, Python 3.13.5, and Xvfb 21.1.12. Compiler and library
 pins are in the [native build procedure](WINDOWS_I386_RUNTIME.md).
-All 108 published cases passed at source checkpoint `25c101f9`, including a
+All 108 published cases passed at source checkpoint `ae9cf6f5`, including a
 rerun of the first five cases after the replay-input repair. Build the `bugfix`
 profile from this branch or a later revision containing its repairs.
 The 2026-10-11 gate rebuilt normal and bugfix images from a cold state and
