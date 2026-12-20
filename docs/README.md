@@ -1,8 +1,7 @@
 # Documentation
 
-Start with the project guide, a platform guide, or the agent session route.
-All routes use the same evidence and acceptance rules. The
-[homepage](../README.md#ai-agent-workflow) explains the AI agent workflow.
+Start with the project guide, a platform guide, or the reconstruction workflow.
+All routes use the same evidence and acceptance rules.
 
 ## Understand the project
 
@@ -37,26 +36,26 @@ package; it assumes you are reading from that extracted archive.
 
 ## Develop and verify
 
-For a first development session, follow the agent session route below as well.
-The target, ABI, evidence, and validation contracts apply to every contributor.
+For a first development session, follow the reconstruction session route below as
+well. The target, ABI, evidence, and validation contracts apply to every contributor.
 The [conceptual guide](PROJECT_GUIDE.md) is available for orientation.
 
 | Question | Canonical reference |
 | --- | --- |
 | How do I build and compare one function? | [Build and exact matching](BUILD_MATCHING.md#object-comparison) |
 | What does an accepted result prove? | [Acceptance language](RE_WORKFLOW.md#acceptance-language), [acceptance rules](BUILD_MATCHING.md#acceptance-rules) |
-| How do I verify referenced data and final linkage? | [Exact evidence and agent workflow](EXACT_EVIDENCE.md) |
+| How do I verify referenced data and final linkage? | [Exact evidence workflow](EXACT_EVIDENCE.md) |
 | Which command answers my question? | [Tool recipes](TOOLS.md#choose-the-command-by-question) |
 | How do names and types get accepted? | [Semantic reconstruction policy](SEMANTIC_RECONSTRUCTION.md) |
 | How do I reproduce the native Windows prerequisite? | [Windows i386 runtime procedure](WINDOWS_I386_RUNTIME.md) |
 | What do the complete replay checks establish? | [Replay validation results](REPLAY_RESULTS.md) |
-| How do I compare native replay behavior with retail? | [Unattended replay comparison](REPLAY_TESTING.md), [recordings and credits](../tests/fixtures/replays/th08-1.00d/README.md) |
+| How do I compare native replay behavior with retail? | [Unattended replay comparison](REPLAY_TESTING.md) |
 | Where are reusable compiler and link lessons? | [Knowledge map](KNOWLEDGE_BASE.md#existing-subject-index) |
 
-## Agent session route
+## Reconstruction session route
 
-1. Read [AGENTS.md](../AGENTS.md) for the target, ABI, single-writer, and
-   checkpoint rules.
+1. Review the target, ABI, single-writer, and checkpoint rules in the
+   [RE workflow](RE_WORKFLOW.md).
 2. Read the [current handoff](RE_HANDOFF.md) and check live state with the
    [session-start commands](TOOLS.md#start-every-writable-session). The
    [target facts](ARCHITECTURE.md#exact-target) identify the only supported

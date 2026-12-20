@@ -1,7 +1,7 @@
 # Current reconstruction handoff
 
-Follow the lightweight workflow in [AGENTS.md](../AGENTS.md). README and the
-[documentation index](README.md) remain the navigation entry points.
+Follow the lightweight workflow in [RE_WORKFLOW.md](RE_WORKFLOW.md). README and
+the [documentation index](README.md) remain the navigation entry points.
 
 ## Branches and current work
 

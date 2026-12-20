@@ -46,12 +46,12 @@ ledgers.
 | Function boundaries, COFF aux extents, relocations | [Object comparison](BUILD_MATCHING.md#object-comparison) | Search for `compare_size`, `COMDAT`, `REL32`, or `DIR32`. |
 | Relocated VC7 floating literals | [BUILD_MATCHING.md](BUILD_MATCHING.md), [scripts/match_literals.py](../scripts/match_literals.py) | Every `__real@...` symbol is decoded and target-checked; `data_hex` records reviewed high-risk values explicitly. |
 | Generic VC7 declaration/branch/local patterns | [VC7_ZUN_PATTERNS.md](VC7_ZUN_PATTERNS.md) | Search this before creating expression or `#pragma var_order` matrices. |
-| Target-linked CRT/D3DX work | [RE_HANDOFF.md](RE_HANDOFF.md), [th08-library skill](../.agents/skills/th08-library/SKILL.md), [config/library-provenance.toml](../config/library-provenance.toml), and [scripts/compare-library.py](../scripts/compare-library.py) | Paused library foundation: archive provenance, relocation-aware match units, and a separate accepted ledger. Resume only for a bounded whole-link dependency. |
+| Target-linked CRT/D3DX work | [RE_HANDOFF.md](RE_HANDOFF.md), [config/library-provenance.toml](../config/library-provenance.toml), and [scripts/compare-library.py](../scripts/compare-library.py) | Paused library foundation: archive provenance, relocation-aware match units, and a separate accepted ledger. Resume only for a bounded whole-link dependency. |
 | Whole-executable reconstruction | [scripts/compare-whole-image.py](../scripts/compare-whole-image.py), [RE_WORKFLOW.md](RE_WORKFLOW.md), then [RE_HANDOFF.md](RE_HANDOFF.md) | Cold-build PE diff, import/resource/debug contracts, section sizes, and accepted-address link anchors. |
 | Translation-unit partition candidates | [scripts/analysis/report-tu-partition-candidates.py](../scripts/analysis/report-tu-partition-candidates.py) | Deterministic ranking by target-order inversions/drift jumps, plus bounded per-object anchor details. This is routing evidence, not a boundary claim. |
 | Library candidate discovery | [scripts/analysis/propose-library-units.py](../scripts/analysis/propose-library-units.py) | Conservative review queue from one pinned archive; candidate status is not exact acceptance and must be promoted through an explicit unit plus `compare-library.py`. |
 | Stale object/PCH exact-state failures | [Cold-build replay lesson](BUILD_MATCHING.md#aggregate-exact-state-requires-a-cold-build-replay) | Why focused historical successes cannot be promoted to a current aggregate without a cold full replay. |
-| Raw offsets, anonymous fields, and semantic naming | [SEMANTIC_RECONSTRUCTION.md](SEMANTIC_RECONSTRUCTION.md), [SEMANTIC_PLAYBOOK.md](SEMANTIC_PLAYBOOK.md), [th08-semantic skill](../.agents/skills/th08-semantic/SKILL.md), then [scripts/analysis/report-semantic-debt.py](../scripts/analysis/report-semantic-debt.py) | Candidate scans are routing only. Accept one field family from target evidence plus applicable VC7 and portable oracle results. |
+| Raw offsets, anonymous fields, and semantic naming | [SEMANTIC_RECONSTRUCTION.md](SEMANTIC_RECONSTRUCTION.md), [SEMANTIC_PLAYBOOK.md](SEMANTIC_PLAYBOOK.md), then [scripts/analysis/report-semantic-debt.py](../scripts/analysis/report-semantic-debt.py) | Candidate scans are routing only. Accept one field family from target evidence plus applicable VC7 and portable oracle results. |
 | ANM file/script/sprite namespaces | [ANM_RESOURCE_INDEX.md](ANM_RESOURCE_INDEX.md) | Keeps manager slots and resource-local IDs distinct and records the remaining opcode evidence queue. |
 | Effect pool ownership and callback scratch roles | [EFFECT_STORAGE.md](EFFECT_STORAGE.md) | Borrowed-pointer/pool contract and callback-local vector-role matrix. |
 
@@ -124,7 +124,7 @@ entries unless they include a date/commit and are explicitly historical.
 ## What belongs where
 
 - Put machine-checked exact state in CSV/TOML ledgers.
-- Put stable project policy in `AGENTS.md` or `RE_WORKFLOW.md`.
+- Put stable project policy in `RE_WORKFLOW.md`.
 - Put command routing in `TOOLS.md` and link to it from focused notes.
 - Put current work in `RE_HANDOFF.md`.
 - Keep executable/object/database output in ignored storage.
