@@ -2850,7 +2850,7 @@ ChainCallbackResult ResultScreen::OnDraw(ResultScreen *result)
             else
             {
                 g_AsciiManager.AddFormatText(
-                    &pos, "No.%.2d %8s %5s  %7s %9d0", i + 1, result->replays[i].playerName, result->replays[i].date,
+                    &pos, "No.%.2d %8.8s %5s  %7s %9d0", i + 1, result->replays[i].playerName, result->replays[i].date,
                     g_ResultsCharacterNames[result->replays[i].shotType], result->replays[i].spellcardScore);
             }
         }

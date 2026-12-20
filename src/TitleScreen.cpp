@@ -2651,14 +2651,14 @@ ChainCallbackResult TitleScreen::DrawReplayMenu()
 
         if (this->replays[i].spellcardNumber < 0)
         {
-            g_AsciiManager.AddFormatText(&vm->pos, "%s %8s  %6s %7s  %8s", &this->replayNumbers[i],
+            g_AsciiManager.AddFormatText(&vm->pos, "%s %8.8s  %6s %7s  %8s", &this->replayNumbers[i],
                                          this->replays[i].playerName, this->replays[i].date,
                                          g_ReplayCharacterNames[this->replays[i].shotType],
                                          g_ReplayDifficulties[this->replays[i].difficulty]);
         }
         else
         {
-            g_AsciiManager.AddFormatText(&vm->pos, "%s %8s  %6s %7s  Spell No.%3d", &this->replayNumbers[i],
+            g_AsciiManager.AddFormatText(&vm->pos, "%s %8.8s  %6s %7s  Spell No.%3d", &this->replayNumbers[i],
                                          this->replays[i].playerName, this->replays[i].date,
                                          g_ReplayCharacterNames[this->replays[i].shotType],
                                          this->replays[i].spellcardNumber + 1);

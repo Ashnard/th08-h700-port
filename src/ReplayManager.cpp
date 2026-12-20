@@ -918,7 +918,8 @@ void ReplayManager::SaveReplay(const char *replayPath, const char *replayName)
     infoHeader.size += infoHeader.size & 1;
 
     replayCopy.header.hasUserDataSection = 1;
-    strcpy(replayCopy.playerName, replayName);
+    // playerName is a fixed 8-byte field with no room for a terminator; copy at most 8 bytes
+    strncpy(replayCopy.playerName, replayName, sizeof(replayCopy.playerName));
     ResultScreen::FormatDate(replayCopy.date);
 
     replayCopy.header.obfuscationKey = (u8)(g_Rng.GetRandomU16InRange(0x80) + 0x40);
