@@ -1,7 +1,7 @@
 # Building the H700 aarch64 TH08 port
 
 This describes the build and packaging used for the H700 `th08.aarch64` in release
-1.0 beta 2 (`h700-port` branch). The full source is archived from the release tag; no
+1.0 beta 3 (`h700-port` branch). The full source is archived from the release tag; no
 game data (`th08.dat`, `thbgm.dat`) is included in the source archive or clean packages.
 
 ## Upstream base and branch layout
@@ -9,11 +9,11 @@ game data (`th08.dat`, `thbgm.dat`) is included in the source archive or clean p
 - Upstream: <https://github.com/N0zoM1z0/th08>.
 - Base: tag `v0.2.2-linux-64bit`, commit
   `18137770b586835af4c5d4fcc7f51497b240e51c` on `port/portable-64bit`.
-- H700 branch: `h700-port` (release tag `v1.0-beta2`). Upstream v0.2.2 already
+- H700 branch: `h700-port` (release tag `v1.0-beta3`). Upstream v0.2.2 already
   includes the portable-64bit runtime/state fixes through 2026-11-20 (ECL subroutine
   context copy, runtime-sized resets, LastWord replay label, retail state-ownership
   sync, literal repairs, etc.). The H700 branch adds the native GLES3 backend,
-  font/input/performance work, packaging sources and the 1.0-beta2 fixes on top.
+  font/input/performance work, packaging sources and the 1.0-beta2/beta3 fixes on top.
 - The original 1.0-beta H700 snapshot was based on upstream `02ff72f` (2026-10-15);
   the beta 2 branch was rebased onto `v0.2.2-linux-64bit` so those upstream fixes are
   present in the packaged binary.
@@ -100,8 +100,8 @@ its contents or stripping symbols.
 
 Release binary verification:
 
-- ELF64 AArch64 PIE, 1,379,152 bytes, SHA-256
-  `80338c054e7545c8ee41939eda47046431f7ebcad746bfb919594a3c84a7bc60`
+- ELF64 AArch64 PIE, 1,370,960 bytes, SHA-256
+  `0a8a2523a62971d142a4016a3680da22232165bc4e04df0331f8f2c9f7b39130`
 - max `GLIBC_2.34`
 - `NEEDED`: `libfreetype.so.6`, `libSDL2_image-2.0.so.0`, `libSDL2_ttf-2.0.so.0`,
   `libSDL2-2.0.so.0`, `libGLESv2.so.2`, `libm.so.6`, `libc.so.6` (plus the AArch64 ELF
@@ -113,7 +113,7 @@ aarch64-linux-gnu-readelf -d build-aarch64/th08-modern | grep NEEDED
 aarch64-linux-gnu-objdump -T build-aarch64/th08-modern | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1
 # expected: GLIBC_2.34
 aarch64-linux-gnu-strings build-aarch64/th08-modern | grep 'th08-build:'
-# expected: th08-build: 1.0-beta2
+# expected: th08-build: 1.0-beta3
 sha256sum build-aarch64/th08-modern
 ```
 
@@ -141,9 +141,9 @@ SDL_VIDEODRIVER=x11 SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1 \
   xvfb-run -a -s "-screen 0 640x480x24" ./th08-modern --data-dir "$PWD"
 ```
 
-The 2026-12-19 native smoke run reached `th08-build: 1.0-beta2`, initialized Mesa
-GLES3 on llvmpipe, loaded `th08.dat`/font data, presented the title/attract scenes
-through 2040 frames with no crash file, and rendered the 640×480 scene correctly. The
+The 2026-12-19 beta 3 native smoke run reached `th08-build: 1.0-beta3`, initialized Mesa
+GLES3 on llvmpipe, loaded `th08.dat`/font data, and presented the title/attract scenes
+through 2940+ frames in the second run with no `modern-crash.txt`. The
 first-load phase is frame-gated, so it takes about 30–40 seconds even under Xvfb; the
 screenshot at ~42 s shows the attract/gameplay scene. The packaged clean NextUI and
 muOS zips contain no game data.
@@ -172,9 +172,11 @@ package.
 `LD_LIBRARY_PATH` and `SDL_GAMECONTROLLERCONFIG`, and starts gptokeyb2 with `th08.ini`
 and `HOTKEY=l3`. It also contains the NextUI H700 PortMaster fallback path. `th08.ini`
 maps south face (`b`) to shoot (Z), east face (`a`) to bomb (X), `x`/L1 to focus, `y`/R1
-to skip, Start and Back to Escape, and Guide to F12. The direct SDL controller path maps
-A/B/X/Y to shoot/bomb/focus/skip, Start/Back to Escape, and exits cleanly on
-Guide+Start, Back+Start or F12+Esc when SDL sees the controller. A clean exit writes
+to skip, Start and Back to Escape, and Guide to F12; both the D-pad and left analog
+stick (`left_analog = arrow_keys`) move. The direct SDL controller path maps A/B/X/Y
+to shoot/bomb/focus/skip, reads both D-pad buttons and left-stick axes (8000
+deadzone) for movement, maps Start/Back to Escape, and exits cleanly on Guide+Start,
+Back+Start or F12+Esc when SDL sees the controller. A clean exit writes
 `th08.cfg`, runs the normal result/score save path and flushes `log.txt`.
 
 ## Device target and validation status
@@ -185,16 +187,18 @@ The 1.0-beta 1 build was device-tested on NextUI 1.6.0 for boot, renderer, BGM, 
 normal-stage gameplay and clean exit, but had the replay/practice crash and the
 Fontconfig dependency described in the 1.0-beta notes.
 
-For 1.0 beta 2, source review/build/ELF/native smoke checks pass; **new-build device
-testing is pending** (to be performed on the connected RG35XX H after transfer). The
-muOS/Knulli packages are not device-validated. When reporting device results, include
-`th08/launch.log`, `th08/log.txt`, whether `th08-build: 1.0-beta2` appears, replay/
-practice menu behavior, and `modern-crash.txt` if present.
+1.0 beta 2 was device-tested on RG35XX H / BaseOS/NextUI 1.6.0 by the user and
+reported working. For 1.0 beta 3, source review/build/ELF/native smoke checks pass;
+**new-build device testing is pending** (especially D-pad and left-stick movement).
+The muOS/Knulli packages are not device-validated. When reporting device results,
+include `th08/launch.log`, `th08/log.txt`, whether `th08-build: 1.0-beta3` appears,
+D-pad/left-stick behavior, replay/practice menu behavior, and `modern-crash.txt` if
+present.
 
 ## Source archive and provenance
 
-The release source archive (`th08-1.0-beta2-source.tar.gz`) is `git archive` of the
-`v1.0-beta2` tag on branch `h700-port`, which retains upstream history/tag
+The release source archive (`th08-1.0-beta3-source.tar.gz`) is `git archive` of the
+`v1.0-beta3` tag on branch `h700-port`, which retains upstream history/tag
 `v0.2.2-linux-64bit` and adds the H700 port commits. The exact source commit and
 hashes are recorded in `licenses/SOURCE.txt`, `VERSION` and `SHA256SUMS.txt` in the
 release folder. `tools/build_th08_h700_docker.sh` in the workspace wraps the same

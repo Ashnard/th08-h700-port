@@ -446,10 +446,20 @@ void FillKeyboard(BYTE *state, bool directInput)
     bool guidePressed = false;
     if (g_gameController != NULL)
     {
-        const bool up = SDL_GameControllerGetButton(g_gameController, SDL_CONTROLLER_BUTTON_DPAD_UP) != 0;
-        const bool down = SDL_GameControllerGetButton(g_gameController, SDL_CONTROLLER_BUTTON_DPAD_DOWN) != 0;
-        const bool left = SDL_GameControllerGetButton(g_gameController, SDL_CONTROLLER_BUTTON_DPAD_LEFT) != 0;
-        const bool right = SDL_GameControllerGetButton(g_gameController, SDL_CONTROLLER_BUTTON_DPAD_RIGHT) != 0;
+        // D-pad and left stick both drive movement. Treat left-stick deflection
+        // past ~25% as a digital direction so the stick works alongside the
+        // D-pad even when gptokeyb2's keyboard injection is not visible to SDL.
+        const Sint16 leftStickDeadzone = 8000;
+        const Sint16 leftStickX = SDL_GameControllerGetAxis(g_gameController, SDL_CONTROLLER_AXIS_LEFTX);
+        const Sint16 leftStickY = SDL_GameControllerGetAxis(g_gameController, SDL_CONTROLLER_AXIS_LEFTY);
+        const bool up = SDL_GameControllerGetButton(g_gameController, SDL_CONTROLLER_BUTTON_DPAD_UP) != 0 ||
+                        leftStickY <= -leftStickDeadzone;
+        const bool down = SDL_GameControllerGetButton(g_gameController, SDL_CONTROLLER_BUTTON_DPAD_DOWN) != 0 ||
+                          leftStickY >= leftStickDeadzone;
+        const bool left = SDL_GameControllerGetButton(g_gameController, SDL_CONTROLLER_BUTTON_DPAD_LEFT) != 0 ||
+                          leftStickX <= -leftStickDeadzone;
+        const bool right = SDL_GameControllerGetButton(g_gameController, SDL_CONTROLLER_BUTTON_DPAD_RIGHT) != 0 ||
+                           leftStickX >= leftStickDeadzone;
         const bool shoot = SDL_GameControllerGetButton(g_gameController, SDL_CONTROLLER_BUTTON_A) != 0;
         const bool bomb = SDL_GameControllerGetButton(g_gameController, SDL_CONTROLLER_BUTTON_B) != 0;
         const bool focus = SDL_GameControllerGetButton(g_gameController, SDL_CONTROLLER_BUTTON_X) != 0;

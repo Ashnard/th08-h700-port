@@ -2,7 +2,7 @@
 
 This branch (`h700-port`) adds an Anbernic H700 / RG35XX H handheld port to the
 upstream [N0zoM1z0/th08](https://github.com/N0zoM1z0/th08) native 64-bit Linux port.
-The current release is **1.0 beta 2**, based on upstream tag `v0.2.2-linux-64bit`
+The current release is **1.0 beta 3**, based on upstream tag `v0.2.2-linux-64bit`
 (`18137770b586835af4c5d4fcc7f51497b240e51c`).
 
 The upstream reconstruction itself is unchanged. The H700-specific renderer, input,
@@ -33,10 +33,13 @@ font handling, packaging sources and fixes live in this branch; see
   directly; `fonts.conf` is kept for Fontconfig-enabled builds.
 - **Correct controller mapping and clean exit.** `th08.ini` maps south face (`b`) to
   shoot (`z`), east face (`a`) to bomb (`x`), faces/L1 to focus/skip, Start and
-  Back/Select to Escape (`esc`), and Guide to F12. The direct SDL controller path in
-  `linux_compat.cpp` maps A/B/X/Y to shoot/bomb/focus/skip and Start/Back/Guide to the
-  same clean-exit logic. Menu (Guide)+Start (`F12+Esc`), native Back+Start/Guide+Start
-  or a clean SDL_QUIT writes `th08.cfg` and exits through the game's normal shutdown.
+  Back/Select to Escape (`esc`), and Guide to F12; both the D-pad (`up`/`down`/`left`/
+  `right`) and left analog stick (`left_analog = arrow_keys`) move. The direct SDL
+  controller path in `linux_compat.cpp` maps A/B/X/Y to shoot/bomb/focus/skip,
+  combines D-pad buttons and left-stick axes (deadzone 8000, ~25%) for movement, and
+  maps Start/Back/Guide to the same clean-exit logic. Menu (Guide)+Start (`F12+Esc`),
+  native Back+Start/Guide+Start or a clean SDL_QUIT writes `th08.cfg` and exits
+  through the game's normal shutdown.
 - **Launcher support for NextUI's H700 layout.** `Touhou 8.sh` finds
   `/mnt/SDCARD/Emus/h700/PORTS.pak/PortMaster`, checks for the data/font files and
   keeps gptokeyb2's force-kill hotkey on L3. Clean/test packages include metadata
@@ -49,8 +52,12 @@ font handling, packaging sources and fixes live in this branch; see
   `TitleScreen` optimization are H700 package choices; the default upstream build
   options remain available.
 
-## Fixes carried in 1.0 beta 2
+## Changes in 1.0 beta 3 and beta 2
 
+- **Left analog stick moves alongside the D-pad (beta 3).** `th08.ini` keeps
+  `up`/`down`/`left`/`right` and `left_analog = arrow_keys`; the direct SDL path now
+  also reads `SDL_CONTROLLER_AXIS_LEFTX`/`LEFTY` (8000 deadzone) and ORs each
+  direction with the D-pad buttons. Either input works alone, and both can be mixed.
 - **Replay/practice crash fix is in the packaged binary.** In
   `TitleScreen::OnUpdateReplayMenu`, the portable build compiles out the
   `for (i = 0; i < MAX_STAGES; i++)` rebasing loop, leaving `i` at 15 or 45 from the
@@ -104,14 +111,14 @@ when the controller is visible to SDL. Physical keyboard `F12+Esc` is also handl
   frame-gated preloading; the upstream PBG cache / preload-budget experiments were
   reverted and are not included.
 - Menu/loading and dense spell-card sections may still dip below 60 fps. 1.0 beta 2
-  adds the upstream state fixes and `TitleScreen.cpp` optimization but makes no
-  claim of measured device frame-rate improvement yet.
+  and beta 3 add the upstream state fixes and `TitleScreen.cpp` optimization but make
+  no claim of measured device frame-rate improvement yet.
 - muOS/Knulli packages use the bundled KMSDRM/Wayland SDL2 stack and are not
-  device-validated; NextUI/BaseOS was validated on an RG35XX H with 1.0 beta 1.
-- **Device validation of the new 1.0 beta 2 binary is pending.** The replay/practice
-  fix, Fontconfig removal, GL state restore and upstream v0.2.2 sync are covered by
-  source review, the Ubuntu 22.04 cross-build, disassembly/ELF checks and a native
-  Xvfb/Mesa GLES smoke run, but the new build still needs a device test.
+  device-validated. NextUI/BaseOS 1.0 beta 2 was device-tested on an RG35XX H
+  (BaseOS/NextUI 1.6.0) and reported working by the user.
+- **Device validation of the new 1.0 beta 3 binary is pending.** Beta 3 adds direct
+  SDL left-stick movement to the 1.0 beta 2 build; the replay/practice fix, Fontconfig
+  removal, GL state restore and upstream v0.2.2 sync remain included.
 
 ## Credits and licence
 

@@ -1,9 +1,10 @@
 # 東方永夜抄 ～ Imperishable Night
 
 
-> **H700 handheld port (branch `h700-port`, release 1.0 beta 2):** this branch adds
-> the native GLES3 H700 renderer, cached fonts/input, packaging sources and the
-> replay/practice crash fix on top of upstream tag `v0.2.2-linux-64bit`. See
+> **H700 handheld port (branch `h700-port`, release 1.0 beta 3):** this branch adds
+> the native GLES3 H700 renderer, cached fonts/input, D-pad plus left-stick movement,
+> packaging sources and the replay/practice crash fix on top of upstream tag
+> `v0.2.2-linux-64bit`. See
 > [H700_PORT.md](H700_PORT.md) and [BUILDING.md](BUILDING.md) for the H700 port and
 > build/package instructions. The reconstruction documentation below is upstream's.
 
