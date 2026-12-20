@@ -122,7 +122,8 @@ What the generator does:
   overlays, forced dialogue including the 73-character line "Even night
   sparrows are silent in the Bamboo Forest in the dead of night." fully inside
   the 320 px dialogue box, and the unchanged Japanese title/fallback when
-  `english/` is absent. **Device validation of the 2.0 build is pending.**
+  `english/` is absent. **The 2.0 build was device-tested on an RG35XX H under
+  BaseOS/NextUI 1.6.0 by the user on 2026-12-19 and reported working.**
 - The muOS/Knulli package is not device-validated.
 
 ## Credits and licensing

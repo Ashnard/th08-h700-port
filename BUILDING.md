@@ -232,21 +232,23 @@ normal-stage gameplay and clean exit, but had the replay/practice crash and the
 Fontconfig dependency described in the 1.0-beta notes.
 
 1.0 beta 2 was device-tested on RG35XX H / BaseOS/NextUI 1.6.0 by the user and
-reported working. 1.0 beta 3 added direct SDL left-stick movement; 2.0 builds on beta
-3 and adds the optional English translation layer. Source review/build/ELF and
-audio-isolated native smoke checks pass for 2.0; **device testing of the 2.0 binary is
-pending**. The muOS/Knulli packages are not device-validated. When reporting device
-results, include `th08/launch.log`, `th08/log.txt`, whether `th08-build: 2.0` appears,
-D-pad/left-stick behavior, English dialogue/menu behavior with `english/` present,
-Japanese behavior with it removed, replay/practice menu behavior, and
-`modern-crash.txt` if present.
+reported working. 1.0 beta 3 added direct SDL left-stick movement; 2.0 builds on beta 3
+and adds the optional English translation layer. Source review/build/ELF checks and
+audio-isolated native smoke checks pass for 2.0, and **the 2.0 English build was
+device-tested on an RG35XX H under BaseOS/NextUI 1.6.0 by the user on 2026-12-19 and
+reported working**. The muOS/Knulli packages are not device-validated. When reporting
+further device results, include `th08/launch.log`, `th08/log.txt`, whether
+`th08-build: 2.0` appears, D-pad/left-stick behavior, English dialogue/menu behavior
+with `english/` present, Japanese behavior with it removed, replay/practice menu
+behavior, and `modern-crash.txt` if present.
 
 ## Source archive and provenance
 
-The release source archive (`th08-2.0-source.tar.gz`) is `git archive` of the `v2.0`
-tag on branch `english`, which builds on the `h700-port` commits/tag `v1.0-beta3` and
-retains upstream history/tag `v0.2.2-linux-64bit`. The source archive does not contain
-the generated `english/` tree. The exact source commit and hashes are recorded in
+The release source archive (`th08-2.0-source.tar.gz`) is `git archive` of the `english`
+branch at the release documentation commit following tag `v2.0` (game code is identical
+to tag `v2.0`, which builds on the `h700-port` commits/tag `v1.0-beta3` and retains
+upstream history/tag `v0.2.2-linux-64bit`). The source archive does not contain the
+generated `english/` tree. The exact source commit and hashes are recorded in
 `licenses/SOURCE.txt`, `VERSION` and `SHA256SUMS.txt` in the release folder.
 `tools/build_th08_h700_docker.sh` in the workspace wraps the same Ubuntu 22.04
 cross-build for Docker (pass `TH08_H700_BUILD_DIR` to choose an output directory; it

@@ -147,13 +147,14 @@ when the controller is visible to SDL. Physical keyboard `F12+Esc` is also handl
 - muOS/Knulli packages use the bundled KMSDRM/Wayland SDL2 stack and are not
   device-validated. NextUI/BaseOS 1.0 beta 2 was device-tested on an RG35XX H
   (BaseOS/NextUI 1.6.0) and reported working by the user.
-- **Device validation of the new 2.0 English build is pending.** 1.0 beta 2 was
-  device-tested on an RG35XX H (BaseOS/NextUI 1.6.0) and reported working. 2.0 is
-  based on 1.0 beta 3 (direct SDL left-stick movement added to beta 2) and adds the
-  optional English layer; native audio-isolated Xvfb/Mesa GLES checks verified the
-  English title/menu/options/key-config/Music Room/result screens, translated
-  dialogue (including the longest 73-character line inside the 320 px box), image
-  overlays and the Japanese fallback when `english/` is absent.
+- **The 2.0 English build was device-tested on an RG35XX H under BaseOS/NextUI 1.6.0
+  by the user on 2026-12-19 and reported working.** 1.0 beta 2 was also device-tested
+  and reported working; 2.0 is based on 1.0 beta 3 (direct SDL left-stick movement
+  added to beta 2) and adds the optional English layer. Native audio-isolated
+  Xvfb/Mesa GLES checks verified the English title/menu/options/key-config/Music
+  Room/result screens, translated dialogue (including the longest 73-character line
+  inside the 320 px box), image overlays and the Japanese fallback when `english/` is
+  absent.
 
 ## Performance notes and historical experiments
 
