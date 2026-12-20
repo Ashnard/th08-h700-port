@@ -3,8 +3,8 @@
 Current release: **2.0 English** — workspace folder `releases/th08-2.0/`.
 - Repository: branch `english`; annotated tag `v2.0`
   (`50125b81cdbe45504a4121503d932532059ed682`, code commit
-  `09bd1dbc444d3173d1bdd4bfeae8a8ac29543110`); release source archive commit
-  `d3082c2658e888cc04e21ac43c16a4d4c56f1b84` (game code identical to tag
+  `84cd5757b68d785e84694b771f0777e986095091`); release source archive commit
+  `69f6d53bc0ced9c552d9836fc4db58239a927af5` (game code identical to tag
   `v2.0`; later branch commits are documentation-only).
 - Upstream base: `N0zoM1z0/th08` tag `v0.2.2-linux-64bit`
   (`383e318c278b615e1918b8f59726a4427b3bb6af`); Japanese baseline `h700-port`
